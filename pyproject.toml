@@ -1,0 +1,22 @@
+[project]
+name = "thm2org"
+version = "0.1.0"
+description = "Convert TryHackMe rooms to org-mode writeups"
+authors = [{ name = "Jonathan Sanfer" }]
+dependencies = [
+    "playwright",
+    "beautifulsoup4",
+    "typer",
+    "python-dotenv"
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "black",
+    "ruff",
+    "mypy"
+]
+
+[project.scripts]
+thm2org = "thm2org.cli:app"
