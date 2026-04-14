@@ -20,3 +20,6 @@ dev = [
 
 [project.scripts]
 thm2org = "thm2org.cli:app"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
