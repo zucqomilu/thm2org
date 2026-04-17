@@ -1,3 +1,5 @@
+from pathlib import Path
+
 def extract_room(url, headless):
     _ = url, headless
     pass
@@ -8,9 +10,15 @@ def format_output(data, format):
     pass
 
 
-def write_output(path, content):
-    _ = path, content
-    pass
+def write_output(path, content) -> str:
+    path = Path(path)
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    
+    with open(path, "w") as f:
+        f.write(content)
+
+    return str(path)
 
 
 def generate_filename(room_name, format):
@@ -28,6 +36,6 @@ def process_room(url, output, format, headless):
     if not output:
         output = generate_filename(data["room_name"], format)
     
-    write_output(output, result)
+    output_path = write_output(output, result)
 
-    return result
+    return output_path

@@ -4,37 +4,45 @@ from unittest.mock import patch
 
 def test_process_room_calls_extractor():
     with patch("thm2org.core.extract_room") as mock_extract:
-        mock_extract.return_value = {"room_name": "test", "tasks": []}
+        with patch("thm2org.core.format_output"):
+            with patch("thm2org.core.write_output"):
+                process_room("url", None, "org", False)
 
-        process_room("url", None, "org", False)
-
-        mock_extract.assert_called_once_with("url", False)
+                mock_extract.assert_called_once_with("url", False)
 
 
 def test_process_room_passes_data_to_formatter():
     with patch("thm2org.core.extract_room") as mock_extract:
         with patch("thm2org.core.format_output") as mock_format:
+            with patch("thm2org.core.write_output"):
 
-            mock_extract.return_value = {"room_name": "test", "tasks": []}
+                mock_extract.return_value = {"room_name": "test", "tasks": []}
 
-            process_room("url", None, "org", False)
+                process_room("url", None, "org", False)
 
-            mock_format.assert_called_once_with(
-                {"room_name": "test", "tasks": []},
-                "org"
-            )
+                mock_format.assert_called_once_with(
+                    {"room_name": "test", "tasks": []},
+                    "org"
+                )
 
 
 def test_process_room_uses_formatter_output():
     with patch("thm2org.core.extract_room") as mock_extract:
         with patch("thm2org.core.format_output") as mock_format:
+            with patch("thm2org.core.write_output") as mock_write:
 
-            mock_extract.return_value = {"room_name": "test", "tasks": []}
-            mock_format.return_value = "formatted content"
+                mock_extract.return_value = {"room_name": "test", "tasks": []}
+                mock_format.return_value = "formatted content"
+                mock_write.return_value = "test.org"
 
-            result = process_room("url", None, "org", False)
+                result = process_room("url", None, "org", False)
 
-            assert result == "formatted content"
+                assert result == "test.org"
+
+                mock_write.assert_called_once_with(
+                    "test.org",
+                    "formatted content"
+                )
 
 
 def test_process_room_writes_file():

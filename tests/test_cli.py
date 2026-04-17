@@ -5,6 +5,7 @@ from thm2org.cli import app
 
 runner = CliRunner()
 
+
 def test_cli_accepts_valid_url():
     result = runner.invoke(app, ["https://tryhackme.com/room/testroom"])
 
