@@ -1,3 +1,4 @@
 .env
 __pycache__
 thm2org.egg-info
+storage_state.json
