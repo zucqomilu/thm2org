@@ -1,3 +1,4 @@
+import os
 from playwright.sync_api import sync_playwright
 from urllib.parse import urlparse
 from bs4 import BeautifulSoup
@@ -8,20 +9,83 @@ def is_valid_url(url: str) -> bool:
     return parsed.scheme in ("http", "https") and bool(parsed.netloc)
 
 
-def fetch_page(url: str, headless: bool) -> str:
-    _ = url, headless
+def save_login_state(path: str = "storage_state.json"):
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=headless)
-        page = browser.new_page()
+        browser = p.chromium.launch(headless=False)  # MUST be visible
+        context = browser.new_context()
+        page = context.new_page()
+
+        page.goto("https://tryhackme.com/login")
+
+        print("\n👉 Log in manually in the opened browser...")
+        print("👉 Press ENTER here when done\n")
+
+        input()
+
+        context.storage_state(path=path)
+        browser.close()
+
+        print(f"✅ Session saved to {path}")
+
+
+def fetch_page(url: str, headless: bool) -> str:
+    _ = headless
+    storage_path = "storage_state.json"
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=False)  # IMPORTANT: visible
+
+        context = browser.new_context(storage_state=storage_path)
+        page = context.new_page()
+
+        def log_response(response):
+            if "api" in response.url:
+                print(response.url)
+
+        page.on("response", log_response)
 
         page.goto(url)
-        page.wait_for_load_state("networkidle")
+        page.wait_for_timeout(10000)  # give it time
 
-        content = page.content()
+        input("Press ENTER after page fully loads...")
 
         browser.close()
 
-        return content
+        return ""
+
+
+def fetch_room_data(url: str, headless: bool) -> dict:
+    storage_path = "storage_state.json"
+    room_data = {}
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=headless)
+
+        if os.path.exists(storage_path):
+            context = browser.new_context(storage_state=storage_path)
+        else:
+            context = browser.new_context()
+
+        page = context.new_page()
+
+        def handle_response(response):
+            nonlocal room_data
+
+            if "rooms/tasks" in response.url:
+                try:
+                    room_data = response.json()
+                except:
+                    pass
+
+        page.on("response", handle_response)
+
+        page.goto(url, timeout=60000)
+
+        page.wait_for_load_state("networkidle")
+
+        browser.close()
+
+    return room_data
 
 
 def parse_dom(html: str) -> dict:
