@@ -9,7 +9,7 @@ def test_parse_api_returns_expected_structure():
 
     result = parse_api(raw)
 
-    assert "room_name" in result
+    assert result["room_name"] == "Test Room"
     assert "tasks" in result
     assert isinstance(result["tasks"], list)
 

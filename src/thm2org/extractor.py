@@ -57,7 +57,6 @@ def fetch_page(url: str, headless: bool) -> str:
 
 def fetch_room_data(url: str, headless: bool) -> dict:
     storage_path = "storage_state.json"
-    room_data = {}
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=headless)
@@ -69,24 +68,25 @@ def fetch_room_data(url: str, headless: bool) -> dict:
 
         page = context.new_page()
 
-        def handle_response(response):
-            nonlocal room_data
+        data = {}
 
-            if "rooms/tasks" in response.url:
+        def handle_response(response):
+            nonlocal data
+            if "api/v2/rooms/tasks" in response.url and response.status == 200:
                 try:
-                    room_data = response.json()
+                    data = response.json()
                 except:
-                    pass
+                    data = {}
 
         page.on("response", handle_response)
 
         page.goto(url, timeout=60000)
 
-        page.wait_for_load_state("networkidle")
+        page.wait_for_timeout(5000)
 
         browser.close()
 
-    return room_data
+    return data
 
 
 def parse_dom(html: str) -> dict:
