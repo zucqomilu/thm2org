@@ -2,6 +2,7 @@ import os
 from playwright.sync_api import sync_playwright
 from urllib.parse import urlparse
 from bs4 import BeautifulSoup
+from thm2org.parser import parse_api
 
 
 def is_valid_url(url: str) -> bool:
@@ -118,6 +119,6 @@ def extract_room(url: str, headless: bool) -> dict:
     if not is_valid_url(url):
         raise ValueError("Invalid URL")
 
-    html = fetch_page(url, headless)
+    raw_data = fetch_room_data(url, headless)
     
-    return parse_dom(html)
+    return parse_api(raw_data)
