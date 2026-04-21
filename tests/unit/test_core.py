@@ -1,7 +1,9 @@
+import pytest
 from thm2org.core import process_room
 from unittest.mock import patch
 
 
+@pytest.mark.unit
 def test_process_room_calls_extractor():
     with patch("thm2org.core.extract_room") as mock_extract:
         with patch("thm2org.core.format_output"):
@@ -11,6 +13,7 @@ def test_process_room_calls_extractor():
                 mock_extract.assert_called_once_with("url", False)
 
 
+@pytest.mark.unit
 def test_process_room_passes_data_to_formatter():
     with patch("thm2org.core.extract_room") as mock_extract:
         with patch("thm2org.core.format_output") as mock_format:
@@ -26,6 +29,7 @@ def test_process_room_passes_data_to_formatter():
                 )
 
 
+@pytest.mark.unit
 def test_process_room_uses_formatter_output():
     with patch("thm2org.core.extract_room") as mock_extract:
         with patch("thm2org.core.format_output") as mock_format:
@@ -45,6 +49,7 @@ def test_process_room_uses_formatter_output():
                 )
 
 
+@pytest.mark.unit
 def test_process_room_writes_file():
     with patch("thm2org.core.extract_room") as mock_extract:
         with patch("thm2org.core.format_output") as mock_format:
@@ -61,6 +66,7 @@ def test_process_room_writes_file():
                 )
 
 
+@pytest.mark.unit
 def test_process_room_generates_filename_if_missing():
     with patch("thm2org.core.extract_room") as mock_extract:
         with patch("thm2org.core.format_output") as mock_format:
@@ -74,6 +80,7 @@ def test_process_room_generates_filename_if_missing():
                 mock_write.assert_called_once()
 
 
+@pytest.mark.unit
 def test_process_room_raises_if_no_data():
     from unittest.mock import patch
 

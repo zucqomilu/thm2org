@@ -1,19 +1,20 @@
 def parse_api(raw: dict) -> dict:
     tasks = []
 
-    for t in raw.get("tasks", []):
+    for t in raw.get("data", []):
         questions = []
+        
         for q in t.get("questions", []):
             questions.append({
                 "question": q.get("question", ""),
-                "answer": None
+                "answer": q.get("progress", {}).get("submission"),
+                "hint": q.get("hint")
             })
 
         tasks.append({
             "title": t.get("title", ""),
             "description": t.get("description", ""),
-            "questions": questions,
-            "hints": t.get("hints", [])
+            "questions": questions
         })
 
     return {

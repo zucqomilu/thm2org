@@ -23,3 +23,11 @@ thm2org = "thm2org.cli:app"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+markers = [
+  "unit: fast, isolated tests",
+  "integration: tests involving multiple components or real data"
+]

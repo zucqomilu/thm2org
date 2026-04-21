@@ -1,6 +1,8 @@
+import pytest
 from thm2org.formatter import format_output
 
 
+@pytest.mark.unit
 def test_formatter_includes_title():
     data = {
         "room_name": "Test Room",
@@ -12,6 +14,7 @@ def test_formatter_includes_title():
     assert "#+TITLE: Test Room" in result
 
 
+@pytest.mark.unit
 def test_formatter_includes_task_title():
     data = {
         "room_name": "Test Room",
@@ -25,6 +28,7 @@ def test_formatter_includes_task_title():
     assert "* Task 1" in result
 
 
+@pytest.mark.unit
 def test_formatter_includes_description():
     data = {
         "room_name": "Test Room",
@@ -42,6 +46,7 @@ def test_formatter_includes_description():
     assert "Learn things" in result
 
 
+@pytest.mark.unit
 def test_formatter_includes_questions():
     data = {
         "room_name": "Test Room",
@@ -61,6 +66,7 @@ def test_formatter_includes_questions():
     assert "** What is X?" in result
 
 
+@pytest.mark.unit
 def test_formatter_includes_answer_and_notes():
     data = {
         "room_name": "Test Room",
@@ -81,6 +87,7 @@ def test_formatter_includes_answer_and_notes():
     assert "*** Notes" in result
 
 
+@pytest.mark.unit
 def test_formatter_spacing():
     data = {
         "room_name": "Test Room",

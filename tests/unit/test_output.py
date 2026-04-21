@@ -1,8 +1,8 @@
 import pytest
 from thm2org.core import write_output
-#from pathlib import Path
 
 
+@pytest.mark.unit
 def test_write_output_creates_file(tmp_path):
     file_path = tmp_path / "test.org"
     content = "Hello Org"
@@ -13,6 +13,7 @@ def test_write_output_creates_file(tmp_path):
     assert file_path.read_text() == "Hello Org"
 
     
+@pytest.mark.unit
 def test_write_output_overwrites_file(tmp_path):
     file_path = tmp_path / "test.org"
 
@@ -23,11 +24,13 @@ def test_write_output_overwrites_file(tmp_path):
     assert file_path.read_text() == "New content"
 
 
+@pytest.mark.unit
 def test_write_output_invalid_path():
     with pytest.raises(Exception):
         write_output("/invalid/path/test.org", "content")
 
 
+@pytest.mark.unit
 def test_write_output_creates_directories(tmp_path):
     file_path = tmp_path / "nested" / "dir" / "test.org"
 
@@ -36,6 +39,7 @@ def test_write_output_creates_directories(tmp_path):
     assert file_path.exists()
 
 
+@pytest.mark.unit
 def test_write_output_returns_path(tmp_path):
     file_path = tmp_path / "test.org"
 

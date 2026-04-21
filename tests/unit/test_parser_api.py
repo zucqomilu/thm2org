@@ -1,23 +1,24 @@
+import pytest
 from thm2org.parser import parse_api
 
 
+@pytest.mark.unit
 def test_parse_api_returns_expected_structure():
     raw = {
-        "name": "Test Room",
-        "tasks": []
+        "status": "success",
+        "data": []
     }
 
     result = parse_api(raw)
 
-    assert result["room_name"] == "Test Room"
     assert "tasks" in result
     assert isinstance(result["tasks"], list)
 
 
+@pytest.mark.unit
 def test_parse_api_parses_tasks():
     raw = {
-        "name": "Test Room",
-        "tasks": [
+        "data": [
             {"title": "Task 1"}
         ]
     }
@@ -27,10 +28,10 @@ def test_parse_api_parses_tasks():
     assert result["tasks"][0]["title"] == "Task 1"
 
 
+@pytest.mark.unit
 def test_parse_api_parses_description():
     raw = {
-        "name": "Test",
-        "tasks": [
+        "data": [
             {"title": "Task 1", "description": "Hello world"}
         ]
     }
@@ -40,10 +41,10 @@ def test_parse_api_parses_description():
     assert result["tasks"][0]["description"] == "Hello world"
 
 
+@pytest.mark.unit
 def test_parse_api_parses_questions():
     raw = {
-        "name": "Test",
-        "tasks": [
+        "data": [
             {
                 "title": "Task 1",
                 "questions": [
@@ -61,31 +62,61 @@ def test_parse_api_parses_questions():
     assert q["answer"] is None
 
 
-def test_parse_api_parses_hints():
+@pytest.mark.unit
+def test_parse_api_parses_answers_from_progress():
     raw = {
-        "name": "Test",
-        "tasks": [
+        "data": [
             {
                 "title": "Task 1",
-                "hints": ["hint1", "hint2"]
+                "questions": [
+                    {
+                        "question": "What is X?",
+                        "progress": {
+                            "submission": "AnswerX"
+                        }
+                    }
+                ]
             }
         ]
     }
 
     result = parse_api(raw)
 
-    assert result["tasks"][0]["hints"] == ["hint1", "hint2"]
+    q = result["tasks"][0]["questions"][0]
+
+    assert q["answer"] == "AnswerX"
 
 
+@pytest.mark.unit
+def test_parse_api_parses_hints():
+    raw = {
+        "data": [
+            {
+                "title": "Task 1",
+                "questions": [
+                    {"question": "Q1", "hint": "hint1"}
+                ]
+            }
+        ]
+    }
+
+    result = parse_api(raw)
+
+    q = result["tasks"][0]["questions"][0]
+
+    assert q["hint"] == "hint1"
+
+
+@pytest.mark.unit
 def test_parse_api_handles_empty_input():
     result = parse_api({})
 
-    assert result["room_name"] == ""
     assert result["tasks"] == []
 
 
+@pytest.mark.unit
 def test_parse_api_handles_missing_fields():
-    raw = {"tasks": [{}]}
+    raw = {"data": [{}]}
 
     result = parse_api(raw)
 
