@@ -1,8 +1,11 @@
 import os
+import logging
 from playwright.sync_api import sync_playwright
 from urllib.parse import urlparse
-from bs4 import BeautifulSoup
 from thm2org.parser import parse_api
+
+
+logger = logging.getLogger(__name__)
 
 
 def is_valid_url(url: str) -> bool:
@@ -29,32 +32,6 @@ def save_login_state(path: str = "storage_state.json"):
         print(f"✅ Session saved to {path}")
 
 
-def fetch_page(url: str, headless: bool) -> str:
-    _ = headless
-    storage_path = "storage_state.json"
-
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)  # IMPORTANT: visible
-
-        context = browser.new_context(storage_state=storage_path)
-        page = context.new_page()
-
-        def log_response(response):
-            if "api" in response.url:
-                print(response.url)
-
-        page.on("response", log_response)
-
-        page.goto(url)
-        page.wait_for_timeout(10000)  # give it time
-
-        input("Press ENTER after page fully loads...")
-
-        browser.close()
-
-        return ""
-
-
 def fetch_room_data(url: str, headless: bool) -> dict:
     storage_path = "storage_state.json"
 
@@ -72,11 +49,17 @@ def fetch_room_data(url: str, headless: bool) -> dict:
 
         def handle_response(response):
             nonlocal data
-            if "api/v2/rooms/tasks" in response.url and response.status == 200:
-                try:
-                    data = response.json()
-                except:
-                    data = {}
+
+            if "api/v2/rooms/tasks" not in response.url:
+                return
+
+            if response.status != 200:
+                return
+
+            try:
+                data = response.json()
+            except Exception as e:
+                logger.warning("Failed to parse API response: %s", e)
 
         page.on("response", handle_response)
 
@@ -87,31 +70,6 @@ def fetch_room_data(url: str, headless: bool) -> dict:
         browser.close()
 
     return data
-
-
-def parse_dom(html: str) -> dict:
-    soup = BeautifulSoup(html, "html.parser")
-
-    room_title = soup.find("h1")
-
-    tasks = []
-    for task_el in soup.select(".task"):
-        title = task_el.find("h2")
-
-        questions = []
-        for q in task_el.select(".question"):
-            questions.append({"question": q.text.strip()})
-
-        tasks.append({
-            "title": title.text.strip() if title else "",
-            "description": "",
-            "questions": questions
-        })
-
-    return {
-        "room_name": room_title.text.strip() if room_title else "",
-        "tasks": tasks
-    }
 
 
 def extract_room(url: str, headless: bool) -> dict:
