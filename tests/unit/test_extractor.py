@@ -1,6 +1,50 @@
 import pytest
-from thm2org.extractor import extract_room, fetch_room_data
+from thm2org.extractor import extract_room, fetch_room_data, extract_tasks_from_response
 from unittest.mock import patch, MagicMock
+
+
+@pytest.mark.unit
+def test_extract_tasks_valid_response():
+    result = extract_tasks_from_response(
+        url="https://tryhackme.com/api/v2/rooms/tasks",
+        status=200,
+        json_data={"data": ["task1"]}
+    )
+
+    assert result == {"data": ["task1"]}
+    
+
+@pytest.mark.unit
+def test_extract_tasks_wrong_url():
+    result = extract_tasks_from_response(
+        url="https://tryhackme.com/api/v2/other",
+        status=200,
+        json_data={"data": ["task1"]}
+    )
+
+    assert result == {}
+
+
+@pytest.mark.unit
+def test_extract_tasks_bad_status():
+    result = extract_tasks_from_response(
+        url="https://tryhackme.com/api/v2/rooms/tasks",
+        status=404,
+        json_data={"data": ["task1"]}
+    )
+
+    assert result == {}
+
+
+@pytest.mark.unit
+def test_extract_tasks_invalid_json():
+    result = extract_tasks_from_response(
+        url="https://tryhackme.com/api/v2/rooms/tasks",
+        status=200,
+        json_data=None
+    )
+
+    assert result == {}
 
 
 @pytest.mark.unit

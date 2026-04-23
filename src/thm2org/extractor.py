@@ -32,8 +32,22 @@ def save_login_state(path: str = "storage_state.json"):
         print(f"✅ Session saved to {path}")
 
 
+def extract_tasks_from_response(url: str, status: int, json_data: dict | None) -> dict:
+    if "api/v2/rooms/tasks" not in url:
+        return {}
+
+    if status != 200:
+        return {}
+
+    if not isinstance(json_data, dict):
+        return {}
+
+    return json_data
+
+
 def fetch_room_data(url: str, headless: bool) -> dict:
     storage_path = "storage_state.json"
+    data = {}
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=headless)
@@ -45,26 +59,26 @@ def fetch_room_data(url: str, headless: bool) -> dict:
 
         page = context.new_page()
 
-        data = {}
-
         def handle_response(response):
             nonlocal data
-
-            if "api/v2/rooms/tasks" not in response.url:
-                return
-
-            if response.status != 200:
-                return
 
             try:
                 data = response.json()
             except Exception as e:
                 logger.warning("Failed to parse API response: %s", e)
 
+            result = extract_tasks_from_response(
+                response.url,
+                response.status,
+                data
+            )
+
+            if result:
+                data = result
+
         page.on("response", handle_response)
 
         page.goto(url, timeout=60000)
-
         page.wait_for_timeout(5000)
 
         browser.close()
