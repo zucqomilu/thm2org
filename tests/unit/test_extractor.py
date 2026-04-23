@@ -1,48 +1,100 @@
 import pytest
-from thm2org.extractor import extract_room, fetch_room_data, extract_tasks_from_response
-from unittest.mock import patch, MagicMock
+from thm2org.extractor import extract_room, fetch_room_data, extract_room_tasks
+from unittest.mock import patch
+from types import SimpleNamespace
 
 
 @pytest.mark.unit
-def test_extract_tasks_valid_response():
-    result = extract_tasks_from_response(
-        url="https://tryhackme.com/api/v2/rooms/tasks",
-        status=200,
-        json_data={"data": ["task1"]}
-    )
+def test_extract_room_tasks_valid():
+    responses = [
+        SimpleNamespace(
+            url="https://tryhackme.com/api/v2/rooms/tasks",
+            status=200,
+            json=lambda: {"data": ["task1"]}
+        )
+    ]
+
+    result = extract_room_tasks(responses)
 
     assert result == {"data": ["task1"]}
-    
+
 
 @pytest.mark.unit
-def test_extract_tasks_wrong_url():
-    result = extract_tasks_from_response(
-        url="https://tryhackme.com/api/v2/other",
-        status=200,
-        json_data={"data": ["task1"]}
-    )
+def test_extract_room_tasks_ignores_wrong_url():
+    responses = [
+        SimpleNamespace(
+            url="https://tryhackme.com/wrong/url",
+            status=200,
+            json=lambda: {"data": ["task1"]}
+        )
+    ]
+
+    result = extract_room_tasks(responses)
 
     assert result == {}
 
 
 @pytest.mark.unit
-def test_extract_tasks_bad_status():
-    result = extract_tasks_from_response(
-        url="https://tryhackme.com/api/v2/rooms/tasks",
-        status=404,
-        json_data={"data": ["task1"]}
-    )
+def test_extract_room_tasks_bad_status():
+    responses = [
+        SimpleNamespace(
+            url="https://tryhackme.com/api/v2/rooms/tasks",
+            status=404,
+            json=lambda: {"data": ["task1"]}
+        )
+    ]
+
+    result = extract_room_tasks(responses)
 
     assert result == {}
 
 
 @pytest.mark.unit
-def test_extract_tasks_invalid_json():
-    result = extract_tasks_from_response(
-        url="https://tryhackme.com/api/v2/rooms/tasks",
-        status=200,
-        json_data=None
-    )
+def test_extract_room_tasks_invalid_json():
+    responses = [
+        SimpleNamespace(
+            url="https://tryhackme.com/api/v2/rooms/tasks",
+            status=200,
+            json=lambda: {"bad json"}
+        )
+    ]
+
+    result = extract_room_tasks(responses)
+
+    assert result == {}
+
+
+@pytest.mark.unit
+def test_extract_room_tasks_returns_first_valid_match():
+    responses = [
+        SimpleNamespace(
+            url="https://tryhackme.com/api/v2/rooms/tasks",
+            status=200,
+            json=lambda: {"data": ["first"]}
+        ),
+        SimpleNamespace(
+            url="https://tryhackme.com/api/v2/rooms/tasks",
+            status=200,
+            json=lambda: {"data": ["second"]}
+        ),
+    ]
+
+    result = extract_room_tasks(responses)
+
+    assert result == {"data": ["first"]}
+
+
+@pytest.mark.unit
+def test_extract_room_tasks_ignores_non_dict_json():
+    responses = [
+        SimpleNamespace(
+            url="https://tryhackme.com/api/v2/rooms/tasks",
+            status=200,
+            json=lambda: ["not", "a", "dict"]
+        )
+    ]
+
+    result = extract_room_tasks(responses)
 
     assert result == {}
 
@@ -57,7 +109,7 @@ def test_extract_room_returns_dict():
             
             result = extract_room("https://tryhackme.com/room/test", headless=True)
 
-            assert isinstance(result, dict)
+            assert result == {"room_name": "", "tasks": []}
 
 
 @pytest.mark.unit
@@ -88,36 +140,66 @@ def test_extract_room_tasks_is_list():
 
 
 @pytest.mark.unit
-def test_extract_room_task_structure():
+def test_extract_room_task_structure_empty():
     with patch("thm2org.extractor.fetch_room_data") as mock_fetch:
         with patch("thm2org.extractor.parse_api") as mock_parse:
 
             mock_fetch.return_value = {"tasks": []}
             mock_parse.return_value = {"room_name": "Test", "tasks": []}
-        
+
             result = extract_room("https://tryhackme.com/room/test", True)
 
-            if result["tasks"]:
-                task = result["tasks"][0]
+            assert result["tasks"] == []
 
-                assert "title" in task
-                assert "description" in task
-                assert "questions" in task
+
+@pytest.mark.unit
+def test_extract_room_task_structure_non_empty():
+    with patch("thm2org.extractor.fetch_room_data") as mock_fetch:
+        with patch("thm2org.extractor.parse_api") as mock_parse:
+
+            mock_fetch.return_value = {"tasks": []}
+            mock_parse.return_value = {
+                "room_name": "Test",
+                "tasks": [
+                    {
+                        "title": "Task 1",
+                        "description": "Desc",
+                        "questions": []
+                    }
+                ]
+            }
+
+            result = extract_room("https://tryhackme.com/room/test", True)
+
+            task = result["tasks"][0]
+
+            assert "title" in task
+            assert "description" in task
+            assert "questions" in task
 
 
 @pytest.mark.unit
 def test_extract_room_question_structure():
     with patch("thm2org.extractor.fetch_room_data") as mock_fetch:
-        
-        mock_fetch.return_value = {"tasks": []}
-        
-        result = extract_room("https://tryhackme.com/room/test", True)
+        with patch("thm2org.extractor.parse_api") as mock_parse:
 
-        if result["tasks"]:
-            questions = result["tasks"][0]["questions"]
+            mock_fetch.return_value = {"tasks": []}
+            mock_parse.return_value = {
+                "room_name": "Test",
+                "tasks": [
+                    {
+                        "title": "Task",
+                        "description": "",
+                        "questions": [{"question": "Q1"}]
+                    }
+                ]
+            }
 
-            if questions:
-                assert "question" in questions[0]
+            result = extract_room("https://tryhackme.com/room/test", True)
+
+            question = result["tasks"][0]["questions"][0]
+
+            assert "question" in question
 
 
 @pytest.mark.unit
@@ -155,93 +237,45 @@ def test_extract_room_uses_fetch_and_parse():
 
 @pytest.mark.unit
 def test_fetch_room_data_extracts_api_response():
-    mock_response = MagicMock()
-    mock_response.url = "https://tryhackme.com/api/v2/rooms/tasks?roomCode=test"
-    mock_response.status = 200
-    mock_response.json.return_value = {"tasks": ["task1"]}
+    with patch("thm2org.extractor.collect_responses") as mock_collect:
+        class FakeResponse:
+            def __init__(self):
+                self.url = "https://tryhackme.com/api/v2/rooms/tasks"
+                self.status = 200
 
-    # Capture the callback passed to page.on("response", ...)
-    handlers = {}
+            def json(self):
+                return {"data": ["task1"]}
 
-    def on(event, handler):
-        handlers[event] = handler
-
-    def goto(*args, **kwargs):
-        _ = args, kwargs
-        handlers["response"](mock_response)
-
-    mock_page = MagicMock()
-    mock_page.on.side_effect = on
-    mock_page.goto.side_effect = goto
-
-    mock_context = MagicMock()
-    mock_context.new_page.return_value = mock_page
-
-    mock_browser = MagicMock()
-    mock_browser.new_context.return_value = mock_context
-
-    mock_playwright = MagicMock()
-    mock_playwright.chromium.launch.return_value = mock_browser
-
-    with patch("thm2org.extractor.sync_playwright") as mock_sync:
-        mock_sync.return_value.__enter__.return_value = mock_playwright
+        mock_collect.return_value = [FakeResponse()]
 
         result = fetch_room_data("https://tryhackme.com/room/test", True)
 
-        assert result == {"tasks": ["task1"]}
+        assert result == {"data": ["task1"]}
 
 
 @pytest.mark.unit
 def test_fetch_room_data_returns_empty_if_no_match():
-    mock_page = MagicMock()
-
-    mock_context = MagicMock()
-    mock_context.new_page.return_value = mock_page
-
-    mock_browser = MagicMock()
-    mock_browser.new_context.return_value = mock_context
-
-    mock_playwright = MagicMock()
-    mock_playwright.chromium.launch.return_value = mock_browser
-
-    with patch("thm2org.extractor.sync_playwright") as mock_sync:
-        mock_sync.return_value.__enter__.return_value = mock_playwright
+    with patch("thm2org.extractor.collect_responses") as mock_collect:
+        mock_collect.return_value = []
 
         result = fetch_room_data("https://tryhackme.com/room/test", True)
 
         assert result == {}
-
+        
 
 @pytest.mark.unit
 def test_fetch_room_data_handles_invalid_json():
-    mock_response = MagicMock()
-    mock_response.url = "https://tryhackme.com/api/v2/rooms/tasks"
-    mock_response.json.side_effect = Exception("bad json")
+    with patch("thm2org.extractor.collect_responses") as mock_collect:
 
-    handlers = {}
+        class FakeResponse:
+            def __init__(self):
+                self.url = "https://tryhackme.com/api/v2/rooms/tasks"
+                self.status = 200
 
-    def on(event, handler):
-        handlers[event] = handler
+            def json(self):
+                raise Exception("bad json")
 
-    def goto(*args, **kwargs):
-        _ = args, kwargs
-        handlers["response"](mock_response)
-
-    mock_page = MagicMock()
-    mock_page.on.side_effect = on
-    mock_page.goto.side_effect = goto
-
-    mock_context = MagicMock()
-    mock_context.new_page.return_value = mock_page
-
-    mock_browser = MagicMock()
-    mock_browser.new_context.return_value = mock_context
-
-    mock_playwright = MagicMock()
-    mock_playwright.chromium.launch.return_value = mock_browser
-
-    with patch("thm2org.extractor.sync_playwright") as mock_sync:
-        mock_sync.return_value.__enter__.return_value = mock_playwright
+        mock_collect.return_value = [FakeResponse()]
 
         result = fetch_room_data("https://tryhackme.com/room/test", True)
 

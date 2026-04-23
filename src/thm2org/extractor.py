@@ -32,22 +32,9 @@ def save_login_state(path: str = "storage_state.json"):
         print(f"✅ Session saved to {path}")
 
 
-def extract_tasks_from_response(url: str, status: int, json_data: dict | None) -> dict:
-    if "api/v2/rooms/tasks" not in url:
-        return {}
-
-    if status != 200:
-        return {}
-
-    if not isinstance(json_data, dict):
-        return {}
-
-    return json_data
-
-
-def fetch_room_data(url: str, headless: bool) -> dict:
+def collect_responses(url: str, headless: bool) -> list:
     storage_path = "storage_state.json"
-    data = {}
+    responses = []
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=headless)
@@ -60,21 +47,7 @@ def fetch_room_data(url: str, headless: bool) -> dict:
         page = context.new_page()
 
         def handle_response(response):
-            nonlocal data
-
-            try:
-                data = response.json()
-            except Exception as e:
-                logger.warning("Failed to parse API response: %s", e)
-
-            result = extract_tasks_from_response(
-                response.url,
-                response.status,
-                data
-            )
-
-            if result:
-                data = result
+            responses.append(response)
 
         page.on("response", handle_response)
 
@@ -83,11 +56,33 @@ def fetch_room_data(url: str, headless: bool) -> dict:
 
         browser.close()
 
-    return data
+    return responses
+
+
+def extract_room_tasks(responses: list) -> dict:
+    for response in responses:
+        if "api/v2/rooms/tasks" not in response.url:
+            continue
+
+        if response.status != 200:
+            continue
+
+        try:
+            data = response.json()
+            if isinstance(data, dict):
+                return data
+        except Exception as e:
+            logger.warning("Invalid JSON: %s", e)
+
+    return {}
+
+
+def fetch_room_data(url: str, headless: bool) -> dict:
+    responses = collect_responses(url, headless)
+    return extract_room_tasks(responses)
 
 
 def extract_room(url: str, headless: bool) -> dict:
-    _ = headless
     if not is_valid_url(url):
         raise ValueError("Invalid URL")
 
