@@ -2,7 +2,6 @@ import os
 import logging
 from playwright.sync_api import sync_playwright
 from urllib.parse import urlparse
-from thm2org.parser import parse_api
 
 
 logger = logging.getLogger(__name__)
@@ -67,12 +66,22 @@ def extract_room_tasks(responses: list) -> dict:
         if response.status != 200:
             continue
 
+        data = None
+
         try:
             data = response.json()
-            if isinstance(data, dict):
-                return data
         except Exception as e:
             logger.warning("Invalid JSON: %s", e)
+
+        if not isinstance(data, dict):
+            continue
+
+        tasks = data.get("data")
+
+        if not isinstance(tasks, list):
+            continue
+
+        return data
 
     return {}
 
@@ -86,6 +95,6 @@ def extract_room(url: str, headless: bool) -> dict:
     if not is_valid_url(url):
         raise ValueError("Invalid URL")
 
-    raw_data = fetch_room_data(url, headless)
+    return fetch_room_data(url, headless)
     
-    return parse_api(raw_data)
+    

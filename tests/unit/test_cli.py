@@ -7,8 +7,15 @@ from thm2org.cli import app
 runner = CliRunner()
 
 
+@pytest.fixture
+def mock_process():
+    with patch("thm2org.cli.process_room") as mock:
+        yield mock
+
+
 @pytest.mark.unit
-def test_cli_accepts_valid_url():
+def test_cli_accepts_valid_url(mock_process):
+    assert mock_process is not None
     result = runner.invoke(app, ["https://tryhackme.com/room/testroom"])
 
     assert result.exit_code == 0
@@ -23,56 +30,58 @@ def test_cli_rejects_invalid_url():
 
 
 @pytest.mark.unit
-def test_cli_output_argument():
+def test_cli_output_argument(mock_process):
+    assert mock_process is not None
     result = runner.invoke(app, ["https://tryhackme.com/room/testroom", "--output", "file.org"])
 
     assert result.exit_code == 0
 
 
 @pytest.mark.unit
-def test_cli_format_argument():
-    result = runner.invoke(app, ["https://tryhackme.com/room/testroom", "--format", "file.org"])
+def test_cli_format_argument(mock_process):
+    assert mock_process is not None
+    result = runner.invoke(app, ["https://tryhackme.com/room/testroom", "--format", "org"])
 
     assert result.exit_code == 0
 
 
 @pytest.mark.unit
-def test_cli_headless_argument():
+def test_cli_headless_argument(mock_process):
+    assert mock_process is not None
     result = runner.invoke(app, ["https://tryhackme.com/room/testroom", "--headless"])
 
     assert result.exit_code == 0
 
 
 @pytest.mark.unit
-def test_cli_calls_main_logic():
-    with patch("thm2org.cli.process_room") as mock_process:
-        result = runner.invoke(app, ["https://tryhackme.com/room/testroom"])
+def test_cli_calls_main_logic(mock_process):
+    result = runner.invoke(app, ["https://tryhackme.com/room/testroom"])
 
-        assert result.exit_code == 0
-        mock_process.assert_called_once()
+    assert result.exit_code == 0
+    mock_process.assert_called_once()
 
 
 @pytest.mark.unit
-def test_cli_calls_process_room_with_correct_args():
-    with patch("thm2org.cli.process_room") as mock_process:
-        result = runner.invoke(
-            app,
-            [
-                "https://tryhackme.com/room/testroom",
-                "--output", "file.org",
-                "--format", "org",
-                "--headless"
-            ]
-        )
-
-        assert result.exit_code == 0
-
-        mock_process.assert_called_once_with(
+def test_cli_calls_process_room_with_correct_args(mock_process):
+    result = runner.invoke(
+        app,
+        [
             "https://tryhackme.com/room/testroom",
-            "file.org",
-            "org",
-            True
-        )        
+            "--output", "file.org",
+            "--format", "org",
+            "--headless"
+        ]
+    )
+
+    assert result.exit_code == 0
+
+    mock_process.assert_called_once_with(
+        "https://tryhackme.com/room/testroom",
+        "file.org",
+        "org",
+        True,
+        False
+    )        
 
 
 @pytest.mark.unit
@@ -81,24 +90,37 @@ def test_cli_handles_exception():
         result = runner.invoke(app,["https://tryhackme.com/room/testroom"])
 
         assert result.exit_code != 0
-        assert "Error" in result.output
+        assert "Error: Boom" in result.output
 
 
 @pytest.mark.unit
-def test_cli_default_values():
-    from unittest.mock import patch
+def test_cli_default_values(mock_process):
+    result = runner.invoke(app,["https://tryhackme.com/room/testroom"])
 
-    with patch("thm2org.cli.process_room") as mock_process:
-        result = runner.invoke(app,["https://tryhackme.com/room/testroom"])
+    assert result.exit_code == 0
 
-        assert result.exit_code == 0
+    mock_process.assert_called_once_with(
+        "https://tryhackme.com/room/testroom",
+        None,      # output
+        "org",     # format
+        False,     # headless
+        False      # debug default
+    )
 
-        mock_process.assert_called_once_with(
-            "https://tryhackme.com/room/testroom",
-            None,     # output
-            "org",    # format
-            False     # headless
-        )
+        
+@pytest.mark.unit
+def test_cli_debug_flag(mock_process):
+    result = runner.invoke(app,["https://tryhackme.com/room/testroom", "--debug"])
+
+    assert result.exit_code == 0
+
+    mock_process.assert_called_once_with(
+        "https://tryhackme.com/room/testroom",
+        None,
+        "org",
+        False,
+        True  # ✅ debug enabled
+    )
 
 
 @pytest.mark.unit

@@ -3,6 +3,15 @@ from thm2org.parser import parse_api
 
 
 @pytest.mark.integration
+def test_parse_real_fixture(load_fixture):
+    raw = load_fixture("room_packetsframes.json")
+
+    result = parse_api(raw)
+
+    assert len(result["tasks"]) > 0
+
+
+@pytest.mark.integration
 def test_parse_api_real_fixture(load_fixture):
     raw = load_fixture("room_packetsframes.json")
 

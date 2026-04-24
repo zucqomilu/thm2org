@@ -3,93 +3,109 @@ from thm2org.core import process_room
 from unittest.mock import patch
 
 
-@pytest.mark.unit
-def test_process_room_calls_extractor():
-    with patch("thm2org.core.extract_room") as mock_extract:
-        with patch("thm2org.core.format_output"):
-            with patch("thm2org.core.write_output"):
-                process_room("url", None, "org", False)
+@pytest.fixture
+def core_mocks():
+    with patch("thm2org.core.extract_room") as extract, \
+         patch("thm2org.core.parse_api") as parse, \
+         patch("thm2org.core.format_output") as fmt, \
+         patch("thm2org.core.write_output") as write, \
+         patch("thm2org.core.dump_json") as dump:
 
-                mock_extract.assert_called_once_with("url", False)
-
-
-@pytest.mark.unit
-def test_process_room_passes_data_to_formatter():
-    with patch("thm2org.core.extract_room") as mock_extract:
-        with patch("thm2org.core.format_output") as mock_format:
-            with patch("thm2org.core.write_output"):
-
-                mock_extract.return_value = {"room_name": "test", "tasks": []}
-
-                process_room("url", None, "org", False)
-
-                mock_format.assert_called_once_with(
-                    {"room_name": "test", "tasks": []},
-                    "org"
-                )
+        yield extract, parse, fmt, write, dump
 
 
 @pytest.mark.unit
-def test_process_room_uses_formatter_output():
-    with patch("thm2org.core.extract_room") as mock_extract:
-        with patch("thm2org.core.format_output") as mock_format:
-            with patch("thm2org.core.write_output") as mock_write:
+def test_process_room_calls_extractor(core_mocks):
+    mock_extract, _, _, _, _ = core_mocks
+    process_room("url", "", "org", False)
 
-                mock_extract.return_value = {"room_name": "test", "tasks": []}
-                mock_format.return_value = "formatted content"
-                mock_write.return_value = "test.org"
-
-                result = process_room("url", None, "org", False)
-
-                assert result == "test.org"
-
-                mock_write.assert_called_once_with(
-                    "test.org",
-                    "formatted content"
-                )
+    mock_extract.assert_called_once_with("url", False)
 
 
 @pytest.mark.unit
-def test_process_room_writes_file():
-    with patch("thm2org.core.extract_room") as mock_extract:
-        with patch("thm2org.core.format_output") as mock_format:
-            with patch("thm2org.core.write_output") as mock_write:
+def test_process_room_passes_data_to_formatter(core_mocks):
+    mock_extract, mock_parse, mock_format, _, _ = core_mocks
 
-                mock_extract.return_value = {"room_name": "test", "tasks": []}
-                mock_format.return_value = "formatted content"
+    raw = {"data": []}
+    parsed = {"room_name": "test", "tasks": []}
 
-                process_room("url", "file.org", "org", False)
+    mock_extract.return_value = raw
+    mock_parse.return_value = parsed
 
-                mock_write.assert_called_once_with(
-                    "file.org",
-                    "formatted content"
-                )
+    process_room("url", "", "org", False)
+
+    mock_format.assert_called_once_with(parsed, "org")
 
 
 @pytest.mark.unit
-def test_process_room_generates_filename_if_missing():
-    with patch("thm2org.core.extract_room") as mock_extract:
-        with patch("thm2org.core.format_output") as mock_format:
-            with patch("thm2org.core.write_output") as mock_write:
+def test_process_room_uses_formatter_output(core_mocks):
+    mock_extract, mock_parse, mock_format, mock_write, _ = core_mocks
 
-                mock_extract.return_value = {"room_name": "test-room", "tasks": []}
-                mock_format.return_value = "formatted content"
+    mock_extract.return_value = {"data": []}
+    mock_parse.return_value = {"room_name": "test", "tasks": []}
+    mock_format.return_value = "formatted content"
+    mock_write.return_value = "test.org"
 
-                process_room("url", None, "org", False)
+    result = process_room("url", "", "org", False)
 
-                mock_write.assert_called_once()
+    assert result == "test.org"
+
+    mock_write.assert_called_once_with(
+        "test.org",
+        "formatted content"
+    )
 
 
 @pytest.mark.unit
-def test_process_room_raises_if_no_data():
-    from unittest.mock import patch
+def test_process_room_writes_file(core_mocks):
+    mock_extract, mock_parse, mock_format, mock_write, _ = core_mocks
 
-    with patch("thm2org.core.extract_room") as mock_extract:
-        mock_extract.return_value = None
+    mock_extract.return_value = {"data": []}
+    mock_parse.return_value = {"room_name": "test", "tasks": []}
+    mock_format.return_value = "formatted content"
 
-        try:
-            process_room("url", None, "org", False)
-        except ValueError as e:
-            assert "no data" in str(e).lower()
-        else:
-            assert False, "Expected ValueError"
+    process_room("url", "file.org", "org", False)
+
+    mock_write.assert_called_once_with(
+        "file.org",
+        "formatted content"
+    )
+
+
+@pytest.mark.unit
+def test_process_room_generates_filename_if_missing(core_mocks):
+    mock_extract, mock_parse, mock_format, mock_write, _ = core_mocks
+
+    mock_extract.return_value = {"data": []}
+    mock_parse.return_value = {"room_name": "test-room", "tasks": []}
+    mock_format.return_value = "formatted content"
+
+    process_room("url", "", "org", False)
+
+    mock_write.assert_called_once()
+
+
+@pytest.mark.unit
+def test_process_room_raises_if_no_data(core_mocks):
+    mock_extract, _, _, _, _ = core_mocks
+    mock_extract.return_value = None
+
+    try:
+        process_room("url", "", "org", False)
+    except ValueError as e:
+        assert "no data" in str(e).lower()
+    else:
+        assert False, "Expected ValueError"
+
+            
+@pytest.mark.unit
+def test_process_room_debug_dumps_file(core_mocks):
+    mock_extract, mock_parse, mock_format, _, mock_dump = core_mocks
+
+    mock_extract.return_value = {"data": []}
+    mock_parse.return_value = {"room_name": "test", "tasks": []}
+    mock_format.return_value = "output"
+
+    process_room("url", "", "org", True, debug=True)
+
+    mock_dump.assert_called_once_with({"data": []}, "debug_raw.json")
