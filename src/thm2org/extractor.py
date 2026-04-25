@@ -58,6 +58,48 @@ def collect_responses(url: str, headless: bool) -> list:
     return responses
 
 
+def is_valid_room_data(data: dict) -> bool:
+    tasks = data.get("data")
+    if not isinstance(tasks, list):
+        return False
+
+    for task in tasks:
+        if not isinstance(task, dict):
+            return False
+
+        if not isinstance(task.get("title"), str):
+            return False
+
+        if not isinstance(task.get("description"), str):
+            return False
+
+        questions = task.get("questions")
+        if not isinstance(questions, list):
+            return False
+
+        for q in questions:
+            if not isinstance(q, dict):
+                return False
+
+            if not isinstance(q.get("question"), str):
+                return False
+
+            # optional fields
+            if "hint" in q and not isinstance(q["hint"], (str, type(None))):
+                return False
+
+            progress = q.get("progress")
+            if progress is not None:
+                if not isinstance(progress, dict):
+                    return False
+
+                submission = progress.get("submission")
+                if submission is not None and not isinstance(submission, str):
+                    return False
+
+    return True
+
+
 def extract_room_tasks(responses: list) -> dict:
     for response in responses:
         if "api/v2/rooms/tasks" not in response.url:
@@ -76,9 +118,7 @@ def extract_room_tasks(responses: list) -> dict:
         if not isinstance(data, dict):
             continue
 
-        tasks = data.get("data")
-
-        if not isinstance(tasks, list):
+        if not is_valid_room_data(data):
             continue
 
         return data

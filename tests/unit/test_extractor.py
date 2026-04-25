@@ -1,5 +1,5 @@
 import pytest
-from thm2org.extractor import extract_room, fetch_room_data, extract_room_tasks, is_valid_url
+from thm2org.extractor import extract_room, fetch_room_data, extract_room_tasks, is_valid_url, is_valid_room_data
 from unittest.mock import patch
 from types import SimpleNamespace
 
@@ -29,6 +29,14 @@ def make_bad_response():
     )
 
 
+def make_valid_task(title="Task 1"):
+    return {
+        "title": title,
+        "description": "Desc",
+        "questions": []
+    }
+
+
 @pytest.mark.unit
 def test_is_valid_url_valid():
     assert is_valid_url("https://tryhackme.com/room/test") is True
@@ -51,9 +59,9 @@ def test_is_valid_url_missing_netloc():
 
 @pytest.mark.unit
 def test_extract_room_tasks_valid():
-    result = extract_room_tasks([make_response({"data": ["task1"]})])
+    result = extract_room_tasks([make_response({"data": [make_valid_task()]})])
 
-    assert result == {"data": ["task1"]}
+    assert result == {"data": [make_valid_task()]}
 
 
 @pytest.mark.unit
@@ -98,31 +106,31 @@ def test_extract_room_tasks_stops_after_first_valid():
         SimpleNamespace(
             url="https://tryhackme.com/api/v2/rooms/tasks",
             status=200,
-            json=make_json({"data": ["first"]})
+            json=make_json({"data": [make_valid_task("first")]})
         ),
         SimpleNamespace(
             url="https://tryhackme.com/api/v2/rooms/tasks",
             status=200,
-            json=make_json({"data": ["second"]})
+            json=make_json({"data": [make_valid_task("second")]})
         ),
     ]
 
     result = extract_room_tasks(responses)
 
-    assert result == {"data": ["first"]}
-    assert calls == [{"data": ["first"]}]  # second never called
+    assert result == {"data": [make_valid_task("first")]}
+    assert calls == [{"data": [make_valid_task("first")]}]  # second never called
 
 
 @pytest.mark.unit
 def test_extract_room_tasks_returns_first_valid_match():
     responses = [
-        make_response({"data": ["first"]}),
-        make_response({"data": ["second"]})
+        make_response({"data": [make_valid_task("first")]}),
+        make_response({"data": [make_valid_task("second")]})
     ]
 
     result = extract_room_tasks(responses)
 
-    assert result == {"data": ["first"]}
+    assert result == {"data": [make_valid_task("first")]}
 
 
 @pytest.mark.unit
@@ -251,11 +259,11 @@ def test_extract_room_returns_raw_data(mock_collect):
 
 @pytest.mark.unit
 def test_fetch_room_data_extracts_api_response(mock_collect):
-    mock_collect.return_value = [make_response({"data": ["task1"]})]
+    mock_collect.return_value = [make_response({"data": [make_valid_task()]})]
 
     result = fetch_room_data("https://tryhackme.com/room/test", True)
 
-    assert result == {"data": ["task1"]}
+    assert result == {"data": [make_valid_task()]}
 
 
 @pytest.mark.unit
@@ -274,3 +282,53 @@ def test_fetch_room_data_handles_invalid_json(mock_collect):
     result = fetch_room_data("https://tryhackme.com/room/test", True)
 
     assert result == {}
+
+
+@pytest.mark.unit
+def test_is_valid_room_data_valid():
+    data = {
+        "data": [
+            {
+                "title": "Task",
+                "description": "Desc",
+                "questions": [
+                    {
+                        "question": "Q1",
+                        "hint": None,
+                        "progress": {"submission": None}
+                    }
+                ]
+            }
+        ]
+    }
+
+    assert is_valid_room_data(data) is True
+
+
+@pytest.mark.unit
+def test_is_valid_room_data_missing_title():
+    data = {
+        "data": [
+            {
+                "description": "Desc",
+                "questions": []
+            }
+        ]
+    }
+
+    assert is_valid_room_data(data) is False
+
+
+@pytest.mark.unit
+def test_is_valid_room_data_invalid_questions():
+    data = {
+        "data": [
+            {
+                "title": "Task",
+                "description": "Desc",
+                "questions": "not-a-list"
+            }
+        ]
+    }
+
+    assert is_valid_room_data(data) is False
