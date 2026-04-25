@@ -484,3 +484,36 @@ def test_parse_api_output_schema_is_stable():
         "room_name": "Room",
         "tasks": []
     }
+
+    
+@pytest.mark.unit
+def test_parse_api_contract_types():
+    raw = {
+        "name": None,
+        "data": [
+            {
+                "title": None,
+                "description": None,
+                "questions": [
+                    {
+                        "question": None,
+                        "hint": None,
+                        "progress": {}
+                    }
+                ]
+            }
+        ]
+    }
+
+    result = parse_api(raw)
+
+    assert isinstance(result["room_name"], str)
+
+    task = result["tasks"][0]
+    assert isinstance(task["title"], str)
+    assert isinstance(task["description"], str)
+
+    q = task["questions"][0]
+    assert isinstance(q["question"], str)
+    assert q["answer"] is None or isinstance(q["answer"], str)
+    assert q["hint"] is None or isinstance(q["hint"], str)

@@ -1,0 +1,18 @@
+from typing import TypedDict, List
+
+
+class QuestionDict(TypedDict):
+    question: str
+    answer: str | None
+    hint: str | None
+
+
+class TaskDict(TypedDict):
+    title: str
+    description: str
+    questions: List[QuestionDict]
+
+
+class RoomDict(TypedDict):
+    room_name: str
+    tasks: List[TaskDict]

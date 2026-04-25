@@ -1,5 +1,6 @@
 import re
 from html import unescape
+from thm2org.types import RoomDict
 
 
 def normalize_optional(text: str | None) -> str | None:
@@ -28,7 +29,7 @@ def strip_html(text: str | None) -> str:
     return text.strip()
 
 
-def parse_api(raw: dict) -> dict:
+def parse_api(raw: dict) -> RoomDict:
     tasks = []
 
     data = raw.get("data", [])
@@ -55,7 +56,7 @@ def parse_api(raw: dict) -> dict:
 
             questions.append({
                 "question": strip_html(q.get("question", "")),
-                "answer": progress.get("submission"),
+                "answer": progress.get("submission") or None,
                 "hint": hint
             })
 
