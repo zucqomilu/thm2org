@@ -1,5 +1,5 @@
 import pytest
-from thm2org.parser import parse_api
+from thm2org.parser import parse_api, strip_html
 
 
 @pytest.mark.unit
@@ -125,3 +125,107 @@ def test_parse_api_handles_missing_fields():
     assert task["title"] == ""
     assert task["description"] == ""
     assert task["questions"] == []
+
+
+@pytest.mark.unit
+def test_strip_html_removes_tags():
+    html = "<p>Hello <b>world</b></p>"
+
+    result = strip_html(html)
+
+    assert result == "Hello world"
+
+
+@pytest.mark.unit
+def test_strip_html_nested_tags():
+    html = "<div><p><b>Text</b></p></div>"
+
+    result = strip_html(html)
+
+    assert result == "Text"
+
+
+@pytest.mark.unit
+def test_strip_html_line_breaks():
+    html = "Line1<br>Line2"
+
+    result = strip_html(html)
+
+    assert result == "Line1\nLine2"
+
+
+@pytest.mark.unit
+def test_strip_html_empty():
+    assert strip_html("") == ""
+
+
+@pytest.mark.unit
+def test_strip_html_none():
+    assert strip_html(None) == ""
+
+
+@pytest.mark.unit
+def test_strip_html_strips_whitespace():
+    html = "<p>  Hello   world  </p>"
+
+    result = strip_html(html)
+
+    assert result == "Hello world"
+
+
+def test_parse_api_strips_html_description():
+    raw = {
+        "data": [
+            {
+                "title": "Task",
+                "description": "<p>Hello <b>world</b></p>",
+                "questions": []
+            }
+        ]
+    }
+
+    result = parse_api(raw)
+
+    assert result["tasks"][0]["description"] == "Hello world"
+
+
+def test_parse_api_strips_html_questions():
+    raw = {
+        "data": [
+            {
+                "title": "Task",
+                "description": "",
+                "questions": [
+                    {"question": "<p>What is <b>this</b>?</p>"}
+                ]
+            }
+        ]
+    }
+
+    result = parse_api(raw)
+
+    assert result["tasks"][0]["questions"][0]["question"] == "What is this?"
+
+
+def test_parse_api_strips_html_hint():
+    raw = {
+        "data": [
+            {
+                "title": "Task",
+                "description": "",
+                "questions": [
+                    {
+                        "question": "Q1",
+                        "hint": "<p>Use <b>nmap</b></p>",
+                        "progress": {"submission": None}
+                    }
+                ]
+            }
+        ]
+    }
+
+    result = parse_api(raw)
+
+    hint = result["tasks"][0]["questions"][0]["hint"]
+
+    assert hint == "Use nmap"
