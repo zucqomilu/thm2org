@@ -2,7 +2,16 @@ import re
 from html import unescape
 
 
-def strip_html(text: str) -> str:
+def normalize_optional(text: str | None) -> str | None:
+    if not text:
+        return None
+
+    text = strip_html(text)
+
+    return text if text else None
+
+
+def strip_html(text: str | None) -> str:
     if not text:
         return ""
 
@@ -27,11 +36,13 @@ def parse_api(raw: dict) -> dict:
         
         for q in task.get("questions", []):
             progress = q.get("progress") or {}
-            
+
+            hint = normalize_optional(q.get("hint"))
+
             questions.append({
                 "question": strip_html(q.get("question", "")),
                 "answer": progress.get("submission"),
-                "hint": strip_html(q.get("hint")) if q.get("hint") else None
+                "hint": hint
             })
 
         tasks.append({

@@ -173,6 +173,7 @@ def test_strip_html_strips_whitespace():
     assert result == "Hello world"
 
 
+@pytest.mark.unit
 def test_parse_api_strips_html_description():
     raw = {
         "data": [
@@ -189,6 +190,7 @@ def test_parse_api_strips_html_description():
     assert result["tasks"][0]["description"] == "Hello world"
 
 
+@pytest.mark.unit
 def test_parse_api_strips_html_questions():
     raw = {
         "data": [
@@ -207,6 +209,7 @@ def test_parse_api_strips_html_questions():
     assert result["tasks"][0]["questions"][0]["question"] == "What is this?"
 
 
+@pytest.mark.unit
 def test_parse_api_strips_html_hint():
     raw = {
         "data": [
@@ -229,3 +232,117 @@ def test_parse_api_strips_html_hint():
     hint = result["tasks"][0]["questions"][0]["hint"]
 
     assert hint == "Use nmap"
+
+
+@pytest.mark.unit
+def test_strip_html_normalizes_spaces():
+    html = "<p>Hello    world</p>"
+
+    result = strip_html(html)
+
+    assert result == "Hello world"
+
+
+@pytest.mark.unit
+def test_strip_html_normalizes_newlines():
+    html = "<p>Line1</p><p>Line2</p>"
+
+    result = strip_html(html)
+
+    assert result == "Line1\nLine2"
+
+
+@pytest.mark.unit
+def test_strip_html_trims_whitespace():
+    html = "<p>   Hello world   </p>"
+
+    result = strip_html(html)
+
+    assert result == "Hello world"
+
+
+@pytest.mark.unit
+def test_parse_api_empty_hint_becomes_none():
+    raw = {
+        "data": [
+            {
+                "title": "Task",
+                "description": "",
+                "questions": [
+                    {
+                        "question": "Q1",
+                        "hint": "",
+                        "progress": {"submission": None}
+                    }
+                ]
+            }
+        ]
+    }
+
+    result = parse_api(raw)
+
+    hint = result["tasks"][0]["questions"][0]["hint"]
+
+    assert hint is None
+
+
+@pytest.mark.unit
+def test_parse_api_whitespace_hint_becomes_none():
+    raw = {
+        "data": [
+            {
+                "title": "Task",
+                "description": "",
+                "questions": [
+                    {
+                        "question": "Q1",
+                        "hint": "   ",
+                        "progress": {"submission": None}
+                    }
+                ]
+            }
+        ]
+    }
+
+    result = parse_api(raw)
+
+    assert result["tasks"][0]["questions"][0]["hint"] is None
+
+
+@pytest.mark.unit
+def test_parse_api_normalizes_question():
+    raw = {
+        "data": [
+            {
+                "title": "Task",
+                "description": "",
+                "questions": [
+                    {
+                        "question": "<p>What   is   this?</p>",
+                        "progress": {"submission": None}
+                    }
+                ]
+            }
+        ]
+    }
+
+    result = parse_api(raw)
+
+    assert result["tasks"][0]["questions"][0]["question"] == "What is this?"
+
+
+@pytest.mark.unit
+def test_parse_api_normalizes_description():
+    raw = {
+        "data": [
+            {
+                "title": "Task",
+                "description": "<p>Hello   world</p>",
+                "questions": []
+            }
+        ]
+    }
+
+    result = parse_api(raw)
+
+    assert result["tasks"][0]["description"] == "Hello world"
