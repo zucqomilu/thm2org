@@ -59,13 +59,21 @@ def parse_api(raw: dict) -> dict:
                 "hint": hint
             })
 
+        title = task.get("title")
+        if not isinstance(title, str):
+            title = ""
+
         tasks.append({
-            "title": str(task.get("title", "")),
+            "title": title,
             "description": strip_html(task.get("description", "")),
             "questions": questions
         })
 
+    room_name = raw.get("name")
+    if not isinstance(room_name, str):
+        room_name = ""
+
     return {
-        "room_name": raw.get("name", ""),
+        "room_name": room_name,
         "tasks": tasks
     }

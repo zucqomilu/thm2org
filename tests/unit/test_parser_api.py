@@ -386,3 +386,101 @@ def test_parse_api_skips_invalid_questions():
     result = parse_api(raw)
 
     assert result["tasks"][0]["questions"] == []
+
+
+@pytest.mark.unit
+def test_parse_api_returns_complete_contract():
+    raw = {
+        "name": "Room",
+        "data": []
+    }
+
+    result = parse_api(raw)
+
+    assert set(result.keys()) == {"room_name", "tasks"}
+    assert isinstance(result["room_name"], str)
+    assert isinstance(result["tasks"], list)
+
+
+@pytest.mark.unit
+def test_parse_api_task_contract():
+    raw = {
+        "name": "Room",
+        "data": [{}]
+    }
+
+    result = parse_api(raw)
+    task = result["tasks"][0]
+
+    assert set(task.keys()) == {"title", "description", "questions"}
+    assert isinstance(task["title"], str)
+    assert isinstance(task["description"], str)
+    assert isinstance(task["questions"], list)
+
+
+@pytest.mark.unit
+def test_parse_api_question_contract():
+    raw = {
+        "name": "Room",
+        "data": [
+            {
+                "questions": [{}]
+            }
+        ]
+    }
+
+    result = parse_api(raw)
+    question = result["tasks"][0]["questions"][0]
+
+    assert set(question.keys()) == {"question", "answer", "hint"}
+    assert isinstance(question["question"], str)
+    assert question["answer"] is None or isinstance(question["answer"], str)
+    assert question["hint"] is None or isinstance(question["hint"], str)
+
+
+@pytest.mark.unit
+def test_parse_api_never_returns_none_strings():
+    raw = {
+        "name": None,
+        "data": [
+            {
+                "title": None,
+                "description": None,
+                "questions": [
+                    {"question": None}
+                ]
+            }
+        ]
+    }
+
+    result = parse_api(raw)
+
+    assert result["room_name"] == ""
+    task = result["tasks"][0]
+
+    assert task["title"] == ""
+    assert task["description"] == ""
+    assert task["questions"][0]["question"] == ""
+
+
+@pytest.mark.unit
+def test_parse_api_handles_completely_invalid_input():
+    raw = {}
+
+    result = parse_api(raw)
+
+    assert result == {
+        "room_name": "",
+        "tasks": []
+    }
+
+
+@pytest.mark.unit
+def test_parse_api_output_schema_is_stable():
+    raw = {"name": "Room", "data": []}
+    result = parse_api(raw)
+
+    assert result == {
+        "room_name": "Room",
+        "tasks": []
+    }
