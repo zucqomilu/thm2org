@@ -346,3 +346,43 @@ def test_parse_api_normalizes_description():
     result = parse_api(raw)
 
     assert result["tasks"][0]["description"] == "Hello world"
+
+
+@pytest.mark.unit
+def test_parse_api_data_not_list():
+    raw = {"data": "invalid"}
+    result = parse_api(raw)
+
+    assert result["tasks"] == []
+
+
+@pytest.mark.unit
+def test_parse_api_skips_invalid_tasks():
+    raw = {"data": ["bad", 123, None]}
+    result = parse_api(raw)
+
+    assert result["tasks"] == []
+
+
+@pytest.mark.unit
+def test_parse_api_questions_not_list():
+    raw = {
+        "data": [{"questions": "oops"}]
+    }
+
+    result = parse_api(raw)
+
+    assert result["tasks"][0]["questions"] == []
+
+
+@pytest.mark.unit
+def test_parse_api_skips_invalid_questions():
+    raw = {
+        "data": [{
+            "questions": ["bad", 123]
+        }]
+    }
+
+    result = parse_api(raw)
+
+    assert result["tasks"][0]["questions"] == []

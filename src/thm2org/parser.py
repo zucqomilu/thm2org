@@ -12,7 +12,7 @@ def normalize_optional(text: str | None) -> str | None:
 
 
 def strip_html(text: str | None) -> str:
-    if not text:
+    if text is None:
         return ""
 
     text = re.sub(r"<br\s*/?>", "\n", text)
@@ -31,10 +31,24 @@ def strip_html(text: str | None) -> str:
 def parse_api(raw: dict) -> dict:
     tasks = []
 
-    for task in raw.get("data", []):
+    data = raw.get("data", [])
+    if not isinstance(data, list):
+        data = []
+
+    for task in data:
+        if not isinstance(task, dict):
+            continue
+
+        questions_raw = task.get("questions", [])
+        if not isinstance(questions_raw, list):
+            questions_raw = []
+
         questions = []
         
-        for q in task.get("questions", []):
+        for q in questions_raw:
+            if not isinstance(q, dict):
+                continue
+            
             progress = q.get("progress") or {}
 
             hint = normalize_optional(q.get("hint"))
@@ -46,7 +60,7 @@ def parse_api(raw: dict) -> dict:
             })
 
         tasks.append({
-            "title": task.get("title", ""),
+            "title": str(task.get("title", "")),
             "description": strip_html(task.get("description", "")),
             "questions": questions
         })
