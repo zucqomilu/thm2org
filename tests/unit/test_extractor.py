@@ -240,6 +240,8 @@ def test_extract_room_accepts_headless_flag(mock_collect):
 
 @pytest.mark.unit    
 def test_extract_room_passes_headless_flag(mock_collect):
+    mock_collect.return_value = [make_response({"data": []})]  # ✅ VALID SESSION
+    
     extract_room("https://tryhackme.com/room/test", False)
 
     mock_collect.assert_called_once_with(
@@ -270,18 +272,16 @@ def test_fetch_room_data_extracts_api_response(mock_collect):
 def test_fetch_room_data_returns_empty_if_no_match(mock_collect):
     mock_collect.return_value = []
 
-    result = fetch_room_data("https://tryhackme.com/room/test", True)
-
-    assert result == {}
+    with pytest.raises(RuntimeError):
+        fetch_room_data("https://tryhackme.com/room/test", True)
         
 
 @pytest.mark.unit
 def test_fetch_room_data_handles_invalid_json(mock_collect):
     mock_collect.return_value = [make_bad_response()]
 
-    result = fetch_room_data("https://tryhackme.com/room/test", True)
-
-    assert result == {}
+    with pytest.raises(RuntimeError):
+        fetch_room_data("https://tryhackme.com/room/test", True)
 
 
 @pytest.mark.unit
@@ -332,3 +332,13 @@ def test_is_valid_room_data_invalid_questions():
     }
 
     assert is_valid_room_data(data) is False
+
+
+@pytest.mark.unit
+def test_fetch_room_data_raises_on_expired_session(mock_collect):
+    mock_collect.return_value = [
+        make_response({}, status=401)
+    ]
+
+    with pytest.raises(RuntimeError):
+        fetch_room_data("https://tryhackme.com/room/test", True)

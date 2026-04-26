@@ -2,6 +2,7 @@ import os
 import logging
 from playwright.sync_api import sync_playwright
 from urllib.parse import urlparse
+from thm2org.auth import is_session_valid
 
 
 logger = logging.getLogger(__name__)
@@ -10,25 +11,6 @@ logger = logging.getLogger(__name__)
 def is_valid_url(url: str) -> bool:
     parsed = urlparse(url)
     return parsed.scheme in ("http", "https") and bool(parsed.netloc)
-
-
-def save_login_state(path: str = "storage_state.json"):
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)  # MUST be visible
-        context = browser.new_context()
-        page = context.new_page()
-
-        page.goto("https://tryhackme.com/login")
-
-        print("\n👉 Log in manually in the opened browser...")
-        print("👉 Press ENTER here when done\n")
-
-        input()
-
-        context.storage_state(path=path)
-        browser.close()
-
-        print(f"✅ Session saved to {path}")
 
 
 def collect_responses(url: str, headless: bool) -> list:
@@ -128,6 +110,10 @@ def extract_room_tasks(responses: list) -> dict:
 
 def fetch_room_data(url: str, headless: bool) -> dict:
     responses = collect_responses(url, headless)
+
+    if not is_session_valid(responses):
+        raise RuntimeError("Session expired or invalid")
+
     return extract_room_tasks(responses)
 
 
