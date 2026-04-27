@@ -16,7 +16,6 @@ def is_valid_url(url: str) -> bool:
 def run(
     url: str = typer.Argument(..., help="TryHackMe room URL"),
     output: str = typer.Option(None, "--output", "-o"),
-    format: str = typer.Option("org", "--format"),
     headless: bool = typer.Option(False, "--headless"),
     debug: bool = typer.Option(False, "--debug"),
 ):
@@ -26,7 +25,7 @@ def run(
         raise typer.Exit(code=1)
 
     try:
-        process_room(url, output, format, headless, debug)
+        process_room(url, output, headless, debug)
 
     except RuntimeError as e:
         if "Session expired" in str(e):
@@ -41,7 +40,6 @@ def run(
 
     typer.echo(f"URL: {url}")
     typer.echo(f"Output: {output}")
-    typer.echo(f"Format: {format}")
     typer.echo(f"Headless: {headless}")
 
 

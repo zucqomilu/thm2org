@@ -17,7 +17,7 @@ def core_mocks():
 @pytest.mark.unit
 def test_process_room_calls_extractor(core_mocks):
     mock_extract, _, _, _, _ = core_mocks
-    process_room("url", "", "org", False)
+    process_room("url", "", False)
 
     mock_extract.assert_called_once_with("url", False)
 
@@ -32,9 +32,9 @@ def test_process_room_passes_data_to_formatter(core_mocks):
     mock_extract.return_value = raw
     mock_parse.return_value = parsed
 
-    process_room("url", "", "org", False)
+    process_room("url", "", False)
 
-    mock_format.assert_called_once_with(parsed, "org")
+    mock_format.assert_called_once_with(parsed)
 
 
 @pytest.mark.unit
@@ -46,7 +46,7 @@ def test_process_room_uses_formatter_output(core_mocks):
     mock_format.return_value = "formatted content"
     mock_write.return_value = "test.org"
 
-    result = process_room("url", "", "org", False)
+    result = process_room("url", "", False)
 
     assert result == "test.org"
 
@@ -64,7 +64,7 @@ def test_process_room_writes_file(core_mocks):
     mock_parse.return_value = {"room_name": "test", "tasks": []}
     mock_format.return_value = "formatted content"
 
-    process_room("url", "file.org", "org", False)
+    process_room("url", "file.org", False)
 
     mock_write.assert_called_once_with(
         "file.org",
@@ -80,7 +80,7 @@ def test_process_room_generates_filename_if_missing(core_mocks):
     mock_parse.return_value = {"room_name": "test-room", "tasks": []}
     mock_format.return_value = "formatted content"
 
-    process_room("url", "", "org", False)
+    process_room("url", "", False)
 
     mock_write.assert_called_once()
 
@@ -91,7 +91,7 @@ def test_process_room_raises_if_no_data(core_mocks):
     mock_extract.return_value = None
 
     try:
-        process_room("url", "", "org", False)
+        process_room("url", "", False)
     except ValueError as e:
         assert "no data" in str(e).lower()
     else:
@@ -106,6 +106,6 @@ def test_process_room_debug_dumps_file(core_mocks):
     mock_parse.return_value = {"room_name": "test", "tasks": []}
     mock_format.return_value = "output"
 
-    process_room("url", "", "org", True, debug=True)
+    process_room("url", "", True, debug=True)
 
     mock_dump.assert_called_once_with({"data": []}, "debug_raw.json")

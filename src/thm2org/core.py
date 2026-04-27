@@ -1,30 +1,11 @@
-from pathlib import Path
 from thm2org.extractor import extract_room
 from thm2org.parser import parse_api
 from thm2org.utils import dump_json
+from thm2org.formatter import format_output
+from thm2org.output import generate_filename, write_output
 
 
-def format_output(data, format):
-    _ = data, format
-    pass
-
-
-def write_output(path, content) -> str:
-    path = Path(path)
-
-    path.parent.mkdir(parents=True, exist_ok=True)
-    
-    with open(path, "w") as f:
-        f.write(content)
-
-    return str(path)
-
-
-def generate_filename(room_name, format):
-    return f"{room_name}.{format}"
-
-
-def process_room(url: str, output: str, format: str, headless: bool, debug: bool = False):
+def process_room(url: str, output: str, headless: bool, debug: bool = False):
     raw = extract_room(url, headless)
 
     if raw is None:
@@ -35,10 +16,10 @@ def process_room(url: str, output: str, format: str, headless: bool, debug: bool
 
     parsed = parse_api(raw)
 
-    result = format_output(parsed, format)
+    result = format_output(parsed)
 
     if not output:
-        output = generate_filename(parsed["room_name"], format)
+        output = generate_filename(parsed["room_name"])
     
     output_path = write_output(output, result)
 

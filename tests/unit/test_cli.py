@@ -38,14 +38,6 @@ def test_cli_output_argument(mock_process):
 
 
 @pytest.mark.unit
-def test_cli_format_argument(mock_process):
-    assert mock_process is not None
-    result = runner.invoke(app, ["run", "https://tryhackme.com/room/testroom", "--format", "org"])
-
-    assert result.exit_code == 0
-
-
-@pytest.mark.unit
 def test_cli_headless_argument(mock_process):
     assert mock_process is not None
     result = runner.invoke(app, ["run", "https://tryhackme.com/room/testroom", "--headless"])
@@ -69,7 +61,6 @@ def test_cli_calls_process_room_with_correct_args(mock_process):
             "run",
             "https://tryhackme.com/room/testroom",
             "--output", "file.org",
-            "--format", "org",
             "--headless"
         ]
     )
@@ -79,7 +70,6 @@ def test_cli_calls_process_room_with_correct_args(mock_process):
     mock_process.assert_called_once_with(
         "https://tryhackme.com/room/testroom",
         "file.org",
-        "org",
         True,
         False
     )        
@@ -103,7 +93,6 @@ def test_cli_default_values(mock_process):
     mock_process.assert_called_once_with(
         "https://tryhackme.com/room/testroom",
         None,      # output
-        "org",     # format
         False,     # headless
         False      # debug default
     )
@@ -118,7 +107,6 @@ def test_cli_debug_flag(mock_process):
     mock_process.assert_called_once_with(
         "https://tryhackme.com/room/testroom",
         None,
-        "org",
         False,
         True  # ✅ debug enabled
     )

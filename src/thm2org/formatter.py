@@ -1,19 +1,34 @@
-def format_output(data, format):
-    _ = format
-    lines = [f"#+TITLE: {data['room_name']}", ""]
+from thm2org.types import RoomDict
 
-    for task in data["tasks"]:
+
+def format_output(room: RoomDict) -> str:
+    lines = []
+    room_name = room.get("room_name", "")
+
+    lines.append(f"#+TITLE: {room_name}")
+    lines.append("")
+
+    for task in room.get("tasks", []):
         lines.append("")
-        lines.append(f"* {task['title']}")
+        lines.append(f"* Task: {task.get('title', '')}")
 
-        if task["description"]:
-            lines.append(task["description"])
-
-        for q in task["questions"]:
+        desc = task.get("description", "")
+        if desc:
+            lines.append(desc)
             lines.append("")
-            lines.append(f"** {q['question']}")
-            lines.append("*** Answer")
-            lines.append("*** Notes")
 
-    return "\n".join(lines)
+        for q in task.get("questions", []):
+            lines.append("** Question")
+            lines.append(q.get("question", ""))
+        
+            answer = q.get("answer")
+            hint = q.get("hint")
 
+            if answer:
+                lines.append(f"- Answer :: {answer}")
+            if hint:
+                lines.append(f"- Hint   :: {hint}")
+
+            lines.append("")
+
+    return "\n".join(lines).strip()
