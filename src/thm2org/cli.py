@@ -12,7 +12,7 @@ def is_valid_url(url: str) -> bool:
     return parsed.scheme in ("http", "https") and parsed.netloc != ""
 
 
-@app.command()
+@app.command(help="Process a TryHackMe room and convert it to output format.")
 def run(
     url: str = typer.Argument(..., help="TryHackMe room URL"),
     output: str = typer.Option(None, "--output", "-o"),
@@ -30,7 +30,7 @@ def run(
 
     except RuntimeError as e:
         if "Session expired" in str(e):
-            typer.echo("Authentication failed. Please run: thm2org refresh")
+            typer.echo("Authentication failed. Run `thm2org login` to re-authenticate.")
         else:
             typer.echo(f"Error: {e}")
         raise typer.Exit(code=1)
@@ -45,9 +45,8 @@ def run(
     typer.echo(f"Headless: {headless}")
 
 
-@app.command()
-def refresh():
-    """Refresh login session"""
+@app.command(help="Log in to TryHackMe and store session locally.")
+def login():
     save_login_state()
     typer.echo("Session refreshed")
 

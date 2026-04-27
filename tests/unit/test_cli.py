@@ -144,7 +144,7 @@ def test_cli_shows_auth_error():
 @pytest.mark.unit
 def test_cli_refresh_command_calls_login():
     with patch("thm2org.cli.save_login_state") as mock_save:
-        result = runner.invoke(app, ["refresh"])
+        result = runner.invoke(app, ["login"])
 
         assert result.exit_code == 0
         mock_save.assert_called_once()
@@ -153,6 +153,14 @@ def test_cli_refresh_command_calls_login():
 @pytest.mark.unit
 def test_cli_refresh_outputs_message():
     with patch("thm2org.cli.save_login_state"):
-        result = runner.invoke(app, ["refresh"])
+        result = runner.invoke(app, ["login"])
 
         assert "Session refreshed" in result.output
+
+
+@pytest.mark.unit
+def test_cli_login_help():
+    result = runner.invoke(app, ["login", "--help"])
+
+    assert result.exit_code == 0
+    assert "Log in to TryHackMe" in result.output

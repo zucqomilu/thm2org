@@ -29,5 +29,6 @@ testpaths = ["tests"]
 
 markers = [
   "unit: fast, isolated tests",
-  "integration: tests involving multiple components or real data"
+  "integration: tests involving multiple components or real data",
+  "docs: documentation tests"
 ]
