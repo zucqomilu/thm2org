@@ -1,7 +1,6 @@
 import pytest
 from thm2org.extractor import extract_room, fetch_room_data, extract_room_tasks, is_valid_url, is_valid_room_data
 from unittest.mock import patch
-from types import SimpleNamespace
 
 
 @pytest.fixture
@@ -10,23 +9,41 @@ def mock_collect():
         yield mock
 
 
+#def make_response(data, status=200, url="https://tryhackme.com/api/v2/rooms/tasks"):
+#    return SimpleNamespace(
+#        url=url,
+#        status=status,
+#        json=lambda: data
+#    )
+
+#def make_bad_response():
+#    def bad_json():
+#        raise Exception("bad json")
+#    
+#    return SimpleNamespace(
+#        url="https://tryhackme.com/api/v2/rooms/tasks",
+#        status=200,
+#        json=bad_json
+#    )
+
+
 def make_response(data, status=200, url="https://tryhackme.com/api/v2/rooms/tasks"):
-    return SimpleNamespace(
-        url=url,
-        status=status,
-        json=lambda: data
-    )
+    return {
+        "url": url,
+        "status": status,
+        "data": data
+    }
 
 
 def make_bad_response():
     def bad_json():
         raise Exception("bad json")
-    
-    return SimpleNamespace(
-        url="https://tryhackme.com/api/v2/rooms/tasks",
-        status=200,
-        json=bad_json
-    )
+
+    return {
+        "url": "https://tryhackme.com/api/v2/rooms/tasks",
+        "status": 200,
+        "data": bad_json
+    }
 
 
 def make_valid_task(title="Task 1"):
@@ -94,31 +111,22 @@ def test_extract_room_tasks_missing_data_key():
 
 @pytest.mark.unit
 def test_extract_room_tasks_stops_after_first_valid():
-    calls = []
-
-    def make_json(data):
-        def fn():
-            calls.append(data)
-            return data
-        return fn
-
     responses = [
-        SimpleNamespace(
-            url="https://tryhackme.com/api/v2/rooms/tasks",
-            status=200,
-            json=make_json({"data": [make_valid_task("first")]})
-        ),
-        SimpleNamespace(
-            url="https://tryhackme.com/api/v2/rooms/tasks",
-            status=200,
-            json=make_json({"data": [make_valid_task("second")]})
-        ),
+        {
+            "url": "https://tryhackme.com/api/v2/rooms/tasks",
+            "status": 200,
+            "data": {"data": [make_valid_task("first")]}
+        },
+        {
+            "url": "https://tryhackme.com/api/v2/rooms/tasks",
+            "status": 200,
+            "data": {"data": [make_valid_task("second")]}
+        },
     ]
 
     result = extract_room_tasks(responses)
 
-    assert result == {"data": [make_valid_task("first")]}
-    assert calls == [{"data": [make_valid_task("first")]}]  # second never called
+    assert result["data"][0]["title"] == "first"
 
 
 @pytest.mark.unit

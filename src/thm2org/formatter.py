@@ -2,14 +2,10 @@ from thm2org.types import RoomDict
 
 
 def format_output(room: RoomDict) -> str:
-    lines = []
     room_name = room.get("room_name", "")
-
-    lines.append(f"#+TITLE: {room_name}")
-    lines.append("")
+    lines = [f"#+TITLE: {room_name}", ""]
 
     for task in room.get("tasks", []):
-        lines.append("")
         lines.append(f"* Task: {task.get('title', '')}")
 
         desc = task.get("description", "")

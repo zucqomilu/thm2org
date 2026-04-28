@@ -1,21 +1,63 @@
 from playwright.sync_api import sync_playwright
 
+def is_valid_room_data(data: dict) -> bool:
+    tasks = data.get("data")
+    if not isinstance(tasks, list):
+        return False
+
+    for task in tasks:
+        if not isinstance(task, dict):
+            return False
+
+        if not isinstance(task.get("title"), str):
+            return False
+
+        if not isinstance(task.get("description"), str):
+            return False
+
+        questions = task.get("questions")
+        if not isinstance(questions, list):
+            return False
+
+        for q in questions:
+            if not isinstance(q, dict):
+                return False
+
+            if not isinstance(q.get("question"), str):
+                return False
+
+            # optional fields
+            if "hint" in q and not isinstance(q["hint"], (str, type(None))):
+                return False
+
+            progress = q.get("progress")
+            if progress is not None:
+                if not isinstance(progress, dict):
+                    return False
+
+                submission = progress.get("submission")
+                if submission is not None and not isinstance(submission, str):
+                    return False
+
+    return True
+
 
 def is_session_valid(responses: list) -> bool:
     for res in responses:
-        if "api/v2/rooms/tasks" not in res.url:
+        if "api/v2/rooms/tasks" not in res["url"]:
             continue
 
-        if res.status in (401, 403):
+        if res["status"] in (401, 403):
             return False
 
-        if res.status == 200:
-            try:
-                data = res.json()
-                if isinstance(data, dict) and "data" in data:
-                    return True
-            except Exception:
+        if res["status"] == 200:
+            data = res.get("data")
+
+            if not isinstance(data, dict):
                 return False
+
+            if is_valid_room_data(data):
+                return True
 
     return False
 
