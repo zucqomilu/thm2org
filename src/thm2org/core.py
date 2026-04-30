@@ -7,7 +7,6 @@ from thm2org.output import generate_filename, write_output
 
 def process_room(url: str, output: str, headless: bool, debug: bool = False):
     raw = extract_room(url, headless)
-    print(raw)
 
     if raw is None:
         raise ValueError("Extractor returned no data")
@@ -16,7 +15,7 @@ def process_room(url: str, output: str, headless: bool, debug: bool = False):
         dump_json(raw, "debug_raw.json")
 
     parsed = parse_api(raw)
-
+    print("PARSED:", parsed)
     result = format_output(parsed)
 
     if not output:

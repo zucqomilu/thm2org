@@ -1,5 +1,6 @@
 import pytest
-from thm2org.extractor import extract_room, fetch_room_data, extract_room_tasks, is_valid_url, is_valid_room_data
+from thm2org.extractor import extract_room, fetch_room_data, extract_room_tasks, extract_room_details
+from thm2org.auth import is_valid_room_data, is_valid_url
 from unittest.mock import patch
 
 
@@ -7,24 +8,6 @@ from unittest.mock import patch
 def mock_collect():
     with patch("thm2org.extractor.collect_responses") as mock:
         yield mock
-
-
-#def make_response(data, status=200, url="https://tryhackme.com/api/v2/rooms/tasks"):
-#    return SimpleNamespace(
-#        url=url,
-#        status=status,
-#        json=lambda: data
-#    )
-
-#def make_bad_response():
-#    def bad_json():
-#        raise Exception("bad json")
-#    
-#    return SimpleNamespace(
-#        url="https://tryhackme.com/api/v2/rooms/tasks",
-#        status=200,
-#        json=bad_json
-#    )
 
 
 def make_response(data, status=200, url="https://tryhackme.com/api/v2/rooms/tasks"):
@@ -163,8 +146,8 @@ def test_extract_room_has_required_keys(mock_collect):
     
     result = extract_room("https://tryhackme.com/room/test", True)
         
-    assert "data" in result
-    assert isinstance(result["data"], list)
+    assert "room_name" in result
+    assert "tasks" in result
 
 
 @pytest.mark.unit
@@ -172,8 +155,9 @@ def test_extract_room_tasks_is_list(mock_collect):
     mock_collect.return_value = [make_response({"data": []})]
             
     result = extract_room("https://tryhackme.com/room/test", True)
-        
-    assert isinstance(result["data"], list)
+
+    tasks = result["tasks"]["data"]
+    assert isinstance(tasks, list)
 
 
 @pytest.mark.unit
@@ -182,7 +166,7 @@ def test_extract_room_task_structure_empty(mock_collect):
 
     result = extract_room("https://tryhackme.com/room/test", True)
     
-    assert result["data"] == []
+    assert result["tasks"]["data"] == []
 
 
 @pytest.mark.unit
@@ -201,7 +185,7 @@ def test_extract_room_task_structure_non_empty(mock_collect):
 
     result = extract_room("https://tryhackme.com/room/test", True)
 
-    task = result["data"][0]
+    task = result["tasks"]["data"][0]
 
     assert task["title"] == "Task 1"
     assert task["description"] == "Desc"
@@ -226,7 +210,7 @@ def test_extract_room_question_structure(mock_collect):
 
     result = extract_room("https://tryhackme.com/room/test", True)
 
-    question = result["data"][0]["questions"][0]
+    question = result["tasks"]["data"][0]["questions"][0]
 
     assert "question" in question
 
@@ -264,7 +248,8 @@ def test_extract_room_returns_raw_data(mock_collect):
 
     result = extract_room("https://tryhackme.com/room/test", True)
 
-    assert result == {"data": []}
+    assert result["room_name"] == ""
+    assert "data" in result["tasks"]
         
 
 @pytest.mark.unit
@@ -273,7 +258,12 @@ def test_fetch_room_data_extracts_api_response(mock_collect):
 
     result = fetch_room_data("https://tryhackme.com/room/test", True)
 
-    assert result == {"data": [make_valid_task()]}
+    assert result == {
+        "tasks": {
+            "data": [make_valid_task()]
+        },
+        "room_name": ""
+    }
 
 
 @pytest.mark.unit
@@ -350,3 +340,72 @@ def test_fetch_room_data_raises_on_expired_session(mock_collect):
 
     with pytest.raises(RuntimeError):
         fetch_room_data("https://tryhackme.com/room/test", True)
+
+
+@pytest.mark.unit
+def test_extract_room_details_returns_title():
+    responses = [
+        {
+            "url": "https://tryhackme.com/api/v2/rooms/details?roomCode=testroom",
+            "status": 200,
+            "data": {
+                "data": {
+                    "title": "Test Room"
+                }
+            }
+        }
+    ]
+
+    result = extract_room_details(responses)
+
+    assert result == "Test Room"
+
+
+@pytest.mark.unit
+def test_extract_room_details_missing_name():
+    responses = [
+        {
+            "url": "https://tryhackme.com/api/v2/rooms/details?roomCode=testroom",
+            "status": 200,
+            "data": {"data": {}}
+        }
+    ]
+
+    result = extract_room_details(responses)
+
+    assert result == ""
+
+
+@pytest.mark.unit
+def test_extract_room_details_ignores_wrong_url():
+    responses = [
+        {
+            "url": "https://tryhackme.com/api/v2/rooms/tasks",
+            "status": 200,
+            "data": {}
+        }
+    ]
+
+    result = extract_room_details(responses)
+
+    assert result == ""
+
+
+@pytest.mark.unit
+def test_extract_room_details_stops_after_first_valid():
+    responses = [
+        {
+            "url": "https://tryhackme.com/api/v2/rooms/details?roomCode=testroom",
+            "status": 200,
+            "data": {"data": {"title": "First"}}
+        },
+        {
+            "url": "https://tryhackme.com/api/v2/rooms/details?roomCode=testroom",
+            "status": 200,
+            "data": {"data": {"title": "Second"}}
+        }
+    ]
+
+    result = extract_room_details(responses)
+
+    assert result == "First"

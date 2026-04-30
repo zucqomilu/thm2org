@@ -1,16 +1,10 @@
 import os
 import logging
 from playwright.sync_api import sync_playwright
-from urllib.parse import urlparse
-from thm2org.auth import is_session_valid, is_valid_room_data
+from thm2org.auth import is_session_valid, is_valid_room_data, is_valid_url
 
 
 logger = logging.getLogger(__name__)
-
-
-def is_valid_url(url: str) -> bool:
-    parsed = urlparse(url)
-    return parsed.scheme in ("http", "https") and bool(parsed.netloc)
 
 
 def collect_responses(url: str, headless: bool) -> list:
@@ -28,28 +22,64 @@ def collect_responses(url: str, headless: bool) -> list:
 
         page = context.new_page()
 
-        try:
-            with page.expect_response(
-                lambda r: "api/v2/rooms/tasks" in r.url and r.status == 200,
-                timeout=20000
-            ) as resp_info:
+        def handle_response(response):
+            try:
+                if (
+                    ("api/v2/rooms/tasks" in response.url
+                     or "api/v2/rooms/details" in response.url)
+                    and response.status == 200
+                ):
+                    data = response.json()
 
-                page.goto(url, timeout=60000)
+                    responses.append({
+                        "url": response.url,
+                        "status": response.status,
+                        "data": data
+                    })
+                    print("Stored response:", responses[-1]["url"])
 
-            response = resp_info.value
+            except Exception:
+                # Ignore bad JSON safely
+                pass
 
-            responses.append({
-                "url": response.url,
-                "status": response.status,
-                "data": response.json()
-            })
+        # Attach listener BEFORE navigation
+        page.on("response", handle_response)
 
-        except Exception as e:
-            print(f"Failed to capture tasks response: {e}")
-            
+        # Navigate to room
+        page.goto(url, timeout=60000)
+
+        # Give time for async API calls to complete
+        page.wait_for_timeout(5000)
+
         browser.close()
 
     return responses
+
+
+def extract_room_details(responses: list) -> str:
+    for res in responses:
+        if "api/v2/rooms/details" not in res["url"]:
+            continue
+
+        if res["status"] != 200:
+            continue
+
+        data = res.get("data")
+
+        if not isinstance(data, dict):
+            continue
+
+        inner = data.get("data")
+
+        if not isinstance(inner, dict):
+            continue
+
+        title = inner.get("title")
+
+        if isinstance(title, str):
+            return title
+
+    return ""
 
 
 def extract_room_tasks(responses: list) -> dict:
@@ -78,8 +108,11 @@ def fetch_room_data(url: str, headless: bool) -> dict:
     
     if not is_session_valid(responses):
         raise RuntimeError("Session expired")
-
-    return extract_room_tasks(responses)
+    
+    return {
+        "room_name": extract_room_details(responses),
+        "tasks": extract_room_tasks(responses)
+    }
 
 
 def extract_room(url: str, headless: bool) -> dict:

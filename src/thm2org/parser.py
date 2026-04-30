@@ -32,10 +32,14 @@ def strip_html(text: str | None) -> str:
 def parse_api(raw: dict) -> RoomDict:
     tasks = []
 
-    data = raw.get("data", [])
+    data = raw.get("tasks", {})
+
+    if isinstance(data, dict):
+        data = data.get("data", [])
+
     if not isinstance(data, list):
         data = []
-
+    
     for task in data:
         if not isinstance(task, dict):
             continue
@@ -70,7 +74,7 @@ def parse_api(raw: dict) -> RoomDict:
             "questions": questions
         })
 
-    room_name = raw.get("name")
+    room_name = raw.get("room_name")
     if not isinstance(room_name, str):
         room_name = ""
 

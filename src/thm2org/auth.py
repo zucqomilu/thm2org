@@ -1,4 +1,11 @@
 from playwright.sync_api import sync_playwright
+from urllib.parse import urlparse
+
+
+def is_valid_url(url: str) -> bool:
+    parsed = urlparse(url)
+    return parsed.scheme in ("http", "https") and bool(parsed.netloc)
+
 
 def is_valid_room_data(data: dict) -> bool:
     tasks = data.get("data")

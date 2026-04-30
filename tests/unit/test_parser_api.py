@@ -6,7 +6,9 @@ from thm2org.parser import parse_api, strip_html
 def test_parse_api_returns_expected_structure():
     raw = {
         "status": "success",
-        "data": []
+        "tasks": {
+            "data": []
+        }
     }
 
     result = parse_api(raw)
@@ -18,9 +20,11 @@ def test_parse_api_returns_expected_structure():
 @pytest.mark.unit
 def test_parse_api_parses_tasks():
     raw = {
-        "data": [
-            {"title": "Task 1"}
-        ]
+        "tasks": {
+            "data": [
+                {"title": "Task 1"}
+            ]
+        }
     }
 
     result = parse_api(raw)
@@ -31,9 +35,11 @@ def test_parse_api_parses_tasks():
 @pytest.mark.unit
 def test_parse_api_parses_description():
     raw = {
-        "data": [
-            {"title": "Task 1", "description": "Hello world"}
-        ]
+        "tasks": {
+            "data": [
+                {"title": "Task 1", "description": "Hello world"}
+            ]
+        }
     }
 
     result = parse_api(raw)
@@ -44,14 +50,16 @@ def test_parse_api_parses_description():
 @pytest.mark.unit
 def test_parse_api_parses_questions():
     raw = {
-        "data": [
-            {
-                "title": "Task 1",
-                "questions": [
-                    {"question": "What is X?"}
-                ]
-            }
-        ]
+        "tasks": {
+            "data": [
+                {
+                    "title": "Task 1",
+                    "questions": [
+                        {"question": "What is X?"}
+                    ]
+                }
+            ]
+        }
     }
 
     result = parse_api(raw)
@@ -65,19 +73,21 @@ def test_parse_api_parses_questions():
 @pytest.mark.unit
 def test_parse_api_parses_answers_from_progress():
     raw = {
-        "data": [
-            {
-                "title": "Task 1",
-                "questions": [
-                    {
-                        "question": "What is X?",
-                        "progress": {
-                            "submission": "AnswerX"
+        "tasks": {
+            "data": [
+                {
+                    "title": "Task 1",
+                    "questions": [
+                        {
+                            "question": "What is X?",
+                            "progress": {
+                                "submission": "AnswerX"
+                            }
                         }
-                    }
-                ]
-            }
-        ]
+                    ]
+                }
+            ]
+        }
     }
 
     result = parse_api(raw)
@@ -90,14 +100,16 @@ def test_parse_api_parses_answers_from_progress():
 @pytest.mark.unit
 def test_parse_api_parses_hints():
     raw = {
-        "data": [
-            {
-                "title": "Task 1",
-                "questions": [
-                    {"question": "Q1", "hint": "hint1"}
-                ]
-            }
-        ]
+        "tasks": {
+            "data": [
+                {
+                    "title": "Task 1",
+                    "questions": [
+                        {"question": "Q1", "hint": "hint1"}
+                    ]
+                }
+            ]
+        }
     }
 
     result = parse_api(raw)
@@ -116,7 +128,7 @@ def test_parse_api_handles_empty_input():
 
 @pytest.mark.unit
 def test_parse_api_handles_missing_fields():
-    raw = {"data": [{}]}
+    raw = {"tasks": {"data": [{}]}}
 
     result = parse_api(raw)
 
@@ -176,13 +188,15 @@ def test_strip_html_strips_whitespace():
 @pytest.mark.unit
 def test_parse_api_strips_html_description():
     raw = {
-        "data": [
-            {
-                "title": "Task",
-                "description": "<p>Hello <b>world</b></p>",
-                "questions": []
-            }
-        ]
+        "tasks": {
+            "data": [
+                {
+                    "title": "Task",
+                    "description": "<p>Hello <b>world</b></p>",
+                    "questions": []
+                }
+            ]
+        }
     }
 
     result = parse_api(raw)
@@ -193,15 +207,17 @@ def test_parse_api_strips_html_description():
 @pytest.mark.unit
 def test_parse_api_strips_html_questions():
     raw = {
-        "data": [
-            {
-                "title": "Task",
-                "description": "",
-                "questions": [
-                    {"question": "<p>What is <b>this</b>?</p>"}
-                ]
-            }
-        ]
+        "tasks": {
+            "data": [
+                {
+                    "title": "Task",
+                    "description": "",
+                    "questions": [
+                        {"question": "<p>What is <b>this</b>?</p>"}
+                    ]
+                }
+            ]
+        }
     }
 
     result = parse_api(raw)
@@ -212,19 +228,21 @@ def test_parse_api_strips_html_questions():
 @pytest.mark.unit
 def test_parse_api_strips_html_hint():
     raw = {
-        "data": [
-            {
-                "title": "Task",
-                "description": "",
-                "questions": [
-                    {
-                        "question": "Q1",
-                        "hint": "<p>Use <b>nmap</b></p>",
-                        "progress": {"submission": None}
-                    }
-                ]
-            }
-        ]
+        "tasks": {
+            "data": [
+                {
+                    "title": "Task",
+                    "description": "",
+                    "questions": [
+                        {
+                            "question": "Q1",
+                            "hint": "<p>Use <b>nmap</b></p>",
+                            "progress": {"submission": None}
+                        }
+                    ]
+                }
+            ]
+        }
     }
 
     result = parse_api(raw)
@@ -264,19 +282,21 @@ def test_strip_html_trims_whitespace():
 @pytest.mark.unit
 def test_parse_api_empty_hint_becomes_none():
     raw = {
-        "data": [
-            {
-                "title": "Task",
-                "description": "",
-                "questions": [
-                    {
-                        "question": "Q1",
-                        "hint": "",
-                        "progress": {"submission": None}
-                    }
-                ]
-            }
-        ]
+        "tasks": {
+            "data": [
+                {
+                    "title": "Task",
+                    "description": "",
+                    "questions": [
+                        {
+                            "question": "Q1",
+                            "hint": "",
+                            "progress": {"submission": None}
+                        }
+                    ]
+                }
+            ]
+        }
     }
 
     result = parse_api(raw)
@@ -289,19 +309,21 @@ def test_parse_api_empty_hint_becomes_none():
 @pytest.mark.unit
 def test_parse_api_whitespace_hint_becomes_none():
     raw = {
-        "data": [
-            {
-                "title": "Task",
-                "description": "",
-                "questions": [
-                    {
-                        "question": "Q1",
-                        "hint": "   ",
-                        "progress": {"submission": None}
-                    }
-                ]
-            }
-        ]
+        "tasks": {
+            "data": [
+                {
+                    "title": "Task",
+                    "description": "",
+                    "questions": [
+                        {
+                            "question": "Q1",
+                            "hint": "   ",
+                            "progress": {"submission": None}
+                        }
+                    ]
+                }
+            ]
+        }
     }
 
     result = parse_api(raw)
@@ -312,18 +334,20 @@ def test_parse_api_whitespace_hint_becomes_none():
 @pytest.mark.unit
 def test_parse_api_normalizes_question():
     raw = {
-        "data": [
-            {
-                "title": "Task",
-                "description": "",
-                "questions": [
-                    {
-                        "question": "<p>What   is   this?</p>",
-                        "progress": {"submission": None}
-                    }
-                ]
-            }
-        ]
+        "tasks": {
+            "data": [
+                {
+                    "title": "Task",
+                    "description": "",
+                    "questions": [
+                        {
+                            "question": "<p>What   is   this?</p>",
+                            "progress": {"submission": None}
+                        }
+                    ]
+                }
+            ]
+        }
     }
 
     result = parse_api(raw)
@@ -334,13 +358,15 @@ def test_parse_api_normalizes_question():
 @pytest.mark.unit
 def test_parse_api_normalizes_description():
     raw = {
-        "data": [
-            {
-                "title": "Task",
-                "description": "<p>Hello   world</p>",
-                "questions": []
-            }
-        ]
+        "tasks": {
+            "data": [
+                {
+                    "title": "Task",
+                    "description": "<p>Hello   world</p>",
+                    "questions": []
+                }
+            ]
+        }
     }
 
     result = parse_api(raw)
@@ -350,7 +376,7 @@ def test_parse_api_normalizes_description():
 
 @pytest.mark.unit
 def test_parse_api_data_not_list():
-    raw = {"data": "invalid"}
+    raw = {"tasks": {"data": "invalid"}}
     result = parse_api(raw)
 
     assert result["tasks"] == []
@@ -358,7 +384,7 @@ def test_parse_api_data_not_list():
 
 @pytest.mark.unit
 def test_parse_api_skips_invalid_tasks():
-    raw = {"data": ["bad", 123, None]}
+    raw = {"tasks": {"data": ["bad", 123, None]}}
     result = parse_api(raw)
 
     assert result["tasks"] == []
@@ -367,7 +393,9 @@ def test_parse_api_skips_invalid_tasks():
 @pytest.mark.unit
 def test_parse_api_questions_not_list():
     raw = {
-        "data": [{"questions": "oops"}]
+        "tasks": {
+            "data": [{"questions": "oops"}]
+        }
     }
 
     result = parse_api(raw)
@@ -378,9 +406,11 @@ def test_parse_api_questions_not_list():
 @pytest.mark.unit
 def test_parse_api_skips_invalid_questions():
     raw = {
-        "data": [{
-            "questions": ["bad", 123]
-        }]
+        "tasks": {
+            "data": [{
+                "questions": ["bad", 123]
+            }]
+        }
     }
 
     result = parse_api(raw)
@@ -391,8 +421,10 @@ def test_parse_api_skips_invalid_questions():
 @pytest.mark.unit
 def test_parse_api_returns_complete_contract():
     raw = {
-        "name": "Room",
-        "data": []
+        "room_name": "Room",
+        "tasks": {
+            "data": []
+        }
     }
 
     result = parse_api(raw)
@@ -405,8 +437,10 @@ def test_parse_api_returns_complete_contract():
 @pytest.mark.unit
 def test_parse_api_task_contract():
     raw = {
-        "name": "Room",
-        "data": [{}]
+        "room_name": "Room",
+        "tasks": {
+            "data": [{}]
+        }
     }
 
     result = parse_api(raw)
@@ -421,12 +455,14 @@ def test_parse_api_task_contract():
 @pytest.mark.unit
 def test_parse_api_question_contract():
     raw = {
-        "name": "Room",
-        "data": [
-            {
-                "questions": [{}]
-            }
-        ]
+        "room_name": "Room",
+        "tasks": {
+            "data": [
+                {
+                    "questions": [{}]
+                }
+            ]
+        }
     }
 
     result = parse_api(raw)
@@ -441,16 +477,18 @@ def test_parse_api_question_contract():
 @pytest.mark.unit
 def test_parse_api_never_returns_none_strings():
     raw = {
-        "name": None,
-        "data": [
-            {
-                "title": None,
-                "description": None,
-                "questions": [
-                    {"question": None}
-                ]
-            }
-        ]
+        "room_name": None,
+        "tasks": {
+            "data": [
+                {
+                    "title": None,
+                    "description": None,
+                    "questions": [
+                        {"question": None}
+                    ]
+                }
+            ]
+        }
     }
 
     result = parse_api(raw)
@@ -477,7 +515,7 @@ def test_parse_api_handles_completely_invalid_input():
 
 @pytest.mark.unit
 def test_parse_api_output_schema_is_stable():
-    raw = {"name": "Room", "data": []}
+    raw = {"room_name": "Room", "tasks":{"data": []}}
     result = parse_api(raw)
 
     assert result == {
@@ -490,19 +528,21 @@ def test_parse_api_output_schema_is_stable():
 def test_parse_api_contract_types():
     raw = {
         "name": None,
-        "data": [
-            {
-                "title": None,
-                "description": None,
-                "questions": [
-                    {
-                        "question": None,
-                        "hint": None,
-                        "progress": {}
-                    }
-                ]
-            }
-        ]
+        "tasks": {
+            "data": [
+                {
+                    "title": None,
+                    "description": None,
+                    "questions": [
+                        {
+                            "question": None,
+                            "hint": None,
+                            "progress": {}
+                        }
+                    ]
+                }
+            ]
+        }
     }
 
     result = parse_api(raw)
