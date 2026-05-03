@@ -61,7 +61,11 @@ def test_formatter_includes_questions():
                 "title": "Task 1",
                 "description": "",
                 "questions": [
-                    {"question": "What is X?"}
+                    {
+                        "question": "What is X?",
+                        "hint": "",
+                        "answer": ""
+                     }
                 ]
             }
         ]
@@ -82,7 +86,11 @@ def test_formatter_includes_answer_and_notes():
                 "title": "Task 1",
                 "description": "",
                 "questions": [
-                    {"question": "What is X?"}
+                    {
+                        "question": "What is X?",
+                        "hint": "",
+                        "answer": ""
+                     }
                 ]
             }
         ]
