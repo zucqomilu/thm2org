@@ -7,16 +7,25 @@ OPTIONS = "toc:nil num:nil"
 
 def format_output(room: RoomDict) -> str:
     room_name = room.get("room_name", "")
-    
-    lines = [f"#+TITLE: {room_name}"]
+    lines = []
+
+    lines.append(f"#+TITLE: {room_name}")
     lines.append(f"#+AUTHOR: {AUTHOR}")
     lines.append(f"#+OPTIONS: {OPTIONS}")
+    lines.append("")
+
+    lines.append(f"#+CAPTION: The official room banner for {room_name}. Image Credit: TryHackMe.")
+    lines.append("#+ATTR_MARKDOWN: :alt ALT_TEXT_HERE")
     lines.append("")
 
     lines.append("* Introduction")
     lines.append(f'Welcome to my walkthrough of the room "{room_name}"!')
     lines.append("")
     lines.append("In this room, we explore core concepts and complete practical exercises.")
+    lines.append("")
+
+    lines.append("#+CAPTION: The official room banner for PREVIOUS_ROOM_NAME. Image Credit: TryHackMe.")
+    lines.append("#+ATTR_MARKDOWN: :alt ALT_TEXT_HERE")
     lines.append("")
 
     lines.append("** What we will cover")
