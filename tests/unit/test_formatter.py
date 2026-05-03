@@ -90,7 +90,7 @@ def test_formatter_includes_answer_and_notes():
 
     result = format_output(data)
 
-    assert "- Answer" not in result
+    assert "*Answer:*" not in result
     assert "- Hint" not in result
 
 

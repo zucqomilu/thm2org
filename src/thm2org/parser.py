@@ -26,6 +26,12 @@ def strip_html(text: str | None) -> str:
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r"\n+", "\n", text)
 
+    text = re.sub(r"</li>", "\n", text)
+    text = re.sub(r"<li>", "- ", text)
+
+    text = re.sub(r"<h[1-6][^>]*>", "\n", text)
+    text = re.sub(r"</h[1-6]>", "\n", text)
+
     return text.strip()
 
 
