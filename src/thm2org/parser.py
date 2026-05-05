@@ -45,6 +45,34 @@ def parse_api(raw: dict) -> RoomDict:
 
     if not isinstance(data, list):
         data = []
+
+    room_name = raw.get("room_name")
+    if not isinstance(room_name, str):
+        room_name = ""
+
+    details = raw.get("details", {})
+
+    difficulty_map = {
+        "info": "Introductory / Info",
+        "easy": "Easy",
+        "medium": "Medium",
+        "hard": "Hard",
+    }
+
+    topic_map = {
+        "walkthrough": "Introduction / Walkthrough",
+        "challenge": "Challenge",
+    }
+
+    difficulty = difficulty_map.get(
+        (details.get("difficulty") or "").lower(),
+        details.get("difficulty")
+    )
+
+    topic = topic_map.get(
+        (details.get("topic") or "").lower(),
+        details.get("topic")
+    )
     
     for task in data:
         if not isinstance(task, dict):
@@ -80,11 +108,13 @@ def parse_api(raw: dict) -> RoomDict:
             "questions": questions
         })
 
-    room_name = raw.get("room_name")
-    if not isinstance(room_name, str):
-        room_name = ""
-
     return {
         "room_name": room_name,
-        "tasks": tasks
+        "tasks": tasks,
+        "path": None,
+        "topic": topic,
+        "difficulty": difficulty,
+        "summary": details.get("summary", ""),
+        "code": details.get("code", ""),
+        "hero_image": details.get("image", "")
     }

@@ -56,7 +56,7 @@ def collect_responses(url: str, headless: bool) -> list:
     return responses
 
 
-def extract_room_details(responses: list) -> str:
+def extract_room_details(responses: list) -> dict:
     for res in responses:
         if "api/v2/rooms/details" not in res["url"]:
             continue
@@ -65,21 +65,23 @@ def extract_room_details(responses: list) -> str:
             continue
 
         data = res.get("data")
-
         if not isinstance(data, dict):
             continue
 
         inner = data.get("data")
-
         if not isinstance(inner, dict):
             continue
 
-        title = inner.get("title")
+        return {
+            "room_name": inner.get("title", ""),
+            "difficulty": inner.get("difficulty"),
+            "topic": inner.get("type"),
+            "summary": inner.get("description"),
+            "hero_image": inner.get("headerImage") or inner.get("imageURL"),
+            "code": inner.get("code"),  # useful later for URL
+        }
 
-        if isinstance(title, str):
-            return title
-
-    return ""
+    return {}
 
 
 def extract_room_tasks(responses: list) -> dict:
@@ -108,10 +110,14 @@ def fetch_room_data(url: str, headless: bool) -> dict:
     
     if not is_session_valid(responses):
         raise RuntimeError("Session expired")
+
+    details = extract_room_details(responses)
+    tasks = extract_room_tasks(responses)
     
     return {
-        "room_name": extract_room_details(responses),
-        "tasks": extract_room_tasks(responses)
+        "room_name": details.get("room_name", ""),
+        "tasks": tasks,
+        "details": details
     }
 
 

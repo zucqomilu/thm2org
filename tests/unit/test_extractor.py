@@ -262,6 +262,7 @@ def test_fetch_room_data_extracts_api_response(mock_collect):
         "tasks": {
             "data": [make_valid_task()]
         },
+        "details": {},
         "room_name": ""
     }
 
@@ -358,7 +359,7 @@ def test_extract_room_details_returns_title():
 
     result = extract_room_details(responses)
 
-    assert result == "Test Room"
+    assert result["room_name"] == "Test Room"
 
 
 @pytest.mark.unit
@@ -373,7 +374,7 @@ def test_extract_room_details_missing_name():
 
     result = extract_room_details(responses)
 
-    assert result == ""
+    assert result["room_name"] == ""
 
 
 @pytest.mark.unit
@@ -388,7 +389,7 @@ def test_extract_room_details_ignores_wrong_url():
 
     result = extract_room_details(responses)
 
-    assert result == ""
+    assert result == {}
 
 
 @pytest.mark.unit
@@ -408,4 +409,4 @@ def test_extract_room_details_stops_after_first_valid():
 
     result = extract_room_details(responses)
 
-    assert result == "First"
+    assert result["room_name"] == "First"

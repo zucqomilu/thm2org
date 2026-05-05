@@ -16,3 +16,9 @@ class TaskDict(TypedDict):
 class RoomDict(TypedDict):
     room_name: str
     tasks: List[TaskDict]
+    path: str | None
+    topic: str | None
+    difficulty: str | None
+    summary: str
+    code: str
+    hero_image: str

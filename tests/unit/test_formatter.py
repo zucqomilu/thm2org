@@ -7,7 +7,13 @@ from thm2org.types import RoomDict
 def test_formatter_includes_title():
     data: RoomDict = {
         "room_name": "Test Room",
-        "tasks": []
+        "tasks": [],
+        "path": None,
+        "topic": None,
+        "difficulty": None,
+        "summary": "",
+        "code": "",
+        "hero_image": ""
     }
 
     result = format_output(data)
@@ -25,7 +31,13 @@ def test_formatter_includes_task_title():
                 "description": "Desc",
                 "questions": []
             }
-        ]
+        ],
+        "path": None,
+        "topic": None,
+        "difficulty": None,
+        "summary": "",
+        "code": "",
+        "hero_image": ""
     }
 
     result = format_output(data)
@@ -44,7 +56,13 @@ def test_formatter_includes_description():
                 "description": "Learn things",
                 "questions": []
             }
-        ]
+        ],
+        "path": None,
+        "topic": None,
+        "difficulty": None,
+        "summary": "",
+        "code": "",
+        "hero_image": ""
     }
 
     result = format_output(data)
@@ -68,7 +86,13 @@ def test_formatter_includes_questions():
                      }
                 ]
             }
-        ]
+        ],
+        "path": None,
+        "topic": None,
+        "difficulty": None,
+        "summary": "",
+        "code": "",
+        "hero_image": ""
     }
 
     result = format_output(data)
@@ -93,7 +117,13 @@ def test_formatter_includes_answer_and_notes():
                      }
                 ]
             }
-        ]
+        ],
+        "path": None,
+        "topic": None,
+        "difficulty": None,
+        "summary": "",
+        "code": "",
+        "hero_image": ""
     }
 
     result = format_output(data)
@@ -112,7 +142,13 @@ def test_formatter_spacing():
                 "description": "Desc",
                 "questions": []
             }
-        ]
+        ],
+        "path": None,
+        "topic": None,
+        "difficulty": None,
+        "summary": "",
+        "code": "",
+        "hero_image": ""
     }
 
     result = format_output(data)

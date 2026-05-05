@@ -429,9 +429,24 @@ def test_parse_api_returns_complete_contract():
 
     result = parse_api(raw)
 
-    assert set(result.keys()) == {"room_name", "tasks"}
+    assert set(result.keys()) == {
+        "room_name",
+        "tasks",
+        "path",
+        "topic",
+        "difficulty",
+        "summary",
+        "code",
+        "hero_image",
+    }
     assert isinstance(result["room_name"], str)
     assert isinstance(result["tasks"], list)
+    assert isinstance(result["path"], str | None)
+    assert isinstance(result["topic"], str | None)
+    assert isinstance(result["difficulty"], str | None)
+    assert isinstance(result["summary"], str)
+    assert isinstance(result["code"], str)
+    assert isinstance(result["hero_image"], str)
 
 
 @pytest.mark.unit
@@ -509,7 +524,13 @@ def test_parse_api_handles_completely_invalid_input():
 
     assert result == {
         "room_name": "",
-        "tasks": []
+        "tasks": [],
+        "path": None,
+        "topic": None,
+        "difficulty": None,
+        "summary": "",
+        "code": "",
+        "hero_image": "",
     }
 
 
@@ -520,7 +541,13 @@ def test_parse_api_output_schema_is_stable():
 
     assert result == {
         "room_name": "Room",
-        "tasks": []
+        "tasks": [],
+        "path": None,
+        "topic": None,
+        "difficulty": None,
+        "summary": "",
+        "code": "",
+        "hero_image": ""
     }
 
     
