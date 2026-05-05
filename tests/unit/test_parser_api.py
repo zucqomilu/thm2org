@@ -438,6 +438,7 @@ def test_parse_api_returns_complete_contract():
         "summary",
         "code",
         "hero_image",
+        "icon"
     }
     assert isinstance(result["room_name"], str)
     assert isinstance(result["tasks"], list)
@@ -447,6 +448,7 @@ def test_parse_api_returns_complete_contract():
     assert isinstance(result["summary"], str)
     assert isinstance(result["code"], str)
     assert isinstance(result["hero_image"], str)
+    assert isinstance(result["icon"], str)
 
 
 @pytest.mark.unit
@@ -531,6 +533,7 @@ def test_parse_api_handles_completely_invalid_input():
         "summary": "",
         "code": "",
         "hero_image": "",
+        "icon": ""
     }
 
 
@@ -547,7 +550,8 @@ def test_parse_api_output_schema_is_stable():
         "difficulty": None,
         "summary": "",
         "code": "",
-        "hero_image": ""
+        "hero_image": "",
+        "icon": ""
     }
 
     

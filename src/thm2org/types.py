@@ -22,3 +22,4 @@ class RoomDict(TypedDict):
     summary: str
     code: str
     hero_image: str
+    icon: str

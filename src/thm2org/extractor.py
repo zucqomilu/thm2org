@@ -77,8 +77,9 @@ def extract_room_details(responses: list) -> dict:
             "difficulty": inner.get("difficulty"),
             "topic": inner.get("type"),
             "summary": inner.get("description"),
-            "hero_image": inner.get("headerImage") or inner.get("imageURL"),
-            "code": inner.get("code"),  # useful later for URL
+            "hero_image": inner.get("headerImage"),
+            "icon": inner.get("imageURL"),
+            "code": inner.get("code"),
         }
 
     return {}

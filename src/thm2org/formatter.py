@@ -8,6 +8,7 @@ OPTIONS = "toc:nil num:nil"
 def format_output(room: RoomDict) -> str:
     room_name = room.get("room_name", "")
     hero_image = room.get("hero_image", "")
+    icon = room.get("icon", "")
     path = room.get("path", "")
     topic = room.get("topic", "")
     difficulty = room.get("difficulty", "")
@@ -76,5 +77,14 @@ def format_output(room: RoomDict) -> str:
                 lines.append(f"- Hint   :: {hint}")
 
             lines.append("")
+
+    lines.append("* Summary & Key Takeaways")
+    lines.append("")
+    lines.append("** Key lessons:")
+    lines.append("")
+    lines.append(f"#+CAPTION: {room_name}: Room Complete.")
+    lines.append("#+ATTR_MARKDOWN: :alt ALT_TEXT_HERE")
+    lines.append(f"[[{icon}]]")
+    lines.append("")
 
     return "\n".join(lines).strip()

@@ -116,5 +116,6 @@ def parse_api(raw: dict) -> RoomDict:
         "difficulty": difficulty,
         "summary": details.get("summary", ""),
         "code": details.get("code", ""),
-        "hero_image": details.get("image", "")
+        "hero_image": details.get("hero_image", ""),
+        "icon": details.get("icon", "")
     }
