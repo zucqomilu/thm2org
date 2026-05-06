@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 
@@ -12,5 +13,11 @@ def write_output(path, content) -> str:
     return str(path)
 
 
-def generate_filename(room_name):
-    return f"{room_name.lower().replace(' ', '_')}.org"
+def generate_filename(room_name: str) -> str:
+    safe = room_name.lower()
+    safe = re.sub(r"[^a-z0-9]+", "_", safe).strip("_")
+
+    return f"{safe}.org"
+
+
+

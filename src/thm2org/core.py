@@ -1,8 +1,10 @@
+from pathlib import Path
 from thm2org.extractor import extract_room
 from thm2org.parser import parse_api
 from thm2org.utils import dump_json
 from thm2org.formatter import format_output
 from thm2org.output import generate_filename, write_output
+from thm2org.media import process_room_images
 
 
 def process_room(url: str, output: str, headless: bool, debug: bool = False):
@@ -15,12 +17,17 @@ def process_room(url: str, output: str, headless: bool, debug: bool = False):
         dump_json(raw, "debug_raw.json")
 
     parsed = parse_api(raw)
-    print("PARSED:", parsed)
+
+    image_paths = process_room_images(
+        parsed,
+        Path("assets") / generate_filename(parsed["room_name"]).replace(".org", "")
+    )
+
+    parsed.update(image_paths)
+
     result = format_output(parsed)
 
     if not output:
         output = generate_filename(parsed["room_name"])
 
-    output_path = write_output(output, result)
-
-    return output_path
+    return write_output(output, result)

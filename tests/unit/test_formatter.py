@@ -13,7 +13,8 @@ def test_formatter_includes_title():
         "difficulty": None,
         "summary": "",
         "code": "",
-        "hero_image": ""
+        "hero_image": "",
+        "icon": ""
     }
 
     result = format_output(data)
@@ -37,7 +38,8 @@ def test_formatter_includes_task_title():
         "difficulty": None,
         "summary": "",
         "code": "",
-        "hero_image": ""
+        "hero_image": "",
+        "icon": ""
     }
 
     result = format_output(data)
@@ -62,7 +64,8 @@ def test_formatter_includes_description():
         "difficulty": None,
         "summary": "",
         "code": "",
-        "hero_image": ""
+        "hero_image": "",
+        "icon": ""
     }
 
     result = format_output(data)
@@ -92,7 +95,8 @@ def test_formatter_includes_questions():
         "difficulty": None,
         "summary": "",
         "code": "",
-        "hero_image": ""
+        "hero_image": "",
+        "icon": ""
     }
 
     result = format_output(data)
@@ -123,7 +127,8 @@ def test_formatter_includes_answer_and_notes():
         "difficulty": None,
         "summary": "",
         "code": "",
-        "hero_image": ""
+        "hero_image": "",
+        "icon": ""
     }
 
     result = format_output(data)
@@ -148,7 +153,8 @@ def test_formatter_spacing():
         "difficulty": None,
         "summary": "",
         "code": "",
-        "hero_image": ""
+        "hero_image": "",
+        "icon": ""
     }
 
     result = format_output(data)

@@ -1,0 +1,151 @@
+from thm2org.media import download_and_process_image, process_room_images
+from unittest.mock import patch, MagicMock
+
+from thm2org.types import RoomDict
+
+
+def test_download_image_empty_url(tmp_path):
+    result = download_and_process_image("", tmp_path / "test.png")
+    assert result == ""
+
+
+def test_download_image_already_exists(tmp_path):
+    output = tmp_path / "image.png"
+    output.touch()  # create file
+
+    result = download_and_process_image(
+        "http://example.com/image.png",
+        output
+    )
+
+    assert result.endswith(".png")
+
+
+@patch("thm2org.media.requests.get")
+@patch("thm2org.media.Image.open")
+def test_download_image_png(mock_open, mock_get, tmp_path):
+    mock_response = MagicMock()
+    mock_response.content = b"fakeimage"
+    mock_response.headers = {"Content-Type": "image/png"}
+    mock_response.raise_for_status = MagicMock()
+
+    mock_get.return_value = mock_response
+
+    mock_img = MagicMock()
+    mock_open.return_value = mock_img
+
+    output = tmp_path / "img.png"
+
+    result = download_and_process_image(
+        "http://example.com/image.png",
+        output
+    )
+
+    mock_get.assert_called_once()
+    mock_open.assert_called_once()
+    mock_img.save.assert_called_once()
+
+    assert result.endswith(".png")
+
+
+@patch("thm2org.media.cairosvg.svg2png")
+@patch("thm2org.media.Image.open")
+@patch("thm2org.media.requests.get")
+def test_download_image_svg(mock_get, mock_open, mock_svg, tmp_path):
+    mock_response = MagicMock()
+    mock_response.content = b"<svg></svg>"
+    mock_response.headers = {"Content-Type": "image/svg+xml"}
+    mock_response.raise_for_status = MagicMock()
+
+    mock_get.return_value = mock_response
+
+    mock_img = MagicMock()
+    mock_open.return_value = mock_img
+
+    output = tmp_path / "img.svg"
+
+    result = download_and_process_image(
+        "http://example.com/image.svg",
+        output
+    )
+
+    mock_svg.assert_called_once()
+    mock_open.assert_called()
+    mock_img.save.assert_called_once()
+
+    assert result.endswith(".png")
+
+
+@patch("thm2org.media.requests.get")
+@patch("thm2org.media.Image.open")
+def test_resize_applied(mock_open, mock_get, tmp_path):
+    mock_response = MagicMock()
+    mock_response.content = b"img"
+    mock_response.headers = {"Content-Type": "image/png"}
+    mock_response.raise_for_status = MagicMock()
+    mock_get.return_value = mock_response
+
+    mock_img = MagicMock()
+    mock_open.return_value = mock_img
+
+    output = tmp_path / "img.png"
+
+    download_and_process_image(
+        "http://example.com/image.png",
+        output,
+        resize=(100, 100),
+    )
+
+    mock_img.resize.assert_called_once()
+
+
+@patch("thm2org.media.requests.get")
+@patch("thm2org.media.Image.open")
+def test_max_width_applied(mock_open, mock_get, tmp_path):
+    mock_response = MagicMock()
+    mock_response.content = b"img"
+    mock_response.headers = {"Content-Type": "image/png"}
+    mock_response.raise_for_status = MagicMock()
+    mock_get.return_value = mock_response
+
+    mock_img = MagicMock()
+    mock_img.size = (2000, 1000)
+    mock_open.return_value = mock_img
+
+    output = tmp_path / "img.png"
+
+    download_and_process_image(
+        "http://example.com/image.png",
+        output,
+        max_width=1000,
+    )
+
+    mock_img.resize.assert_called_once()
+
+
+@patch("thm2org.media.download_and_process_image")
+def test_process_room_images(mock_download, tmp_path):
+    mock_download.side_effect = ["icon.png", "hero.png"]
+
+    room: RoomDict = {
+        "room_name": "",
+        "tasks": [],
+        "path": None,
+        "topic": "",
+        "difficulty": "",
+        "summary": "",
+        "code": "",
+        "icon": "icon_url",
+        "hero_image": "hero_url"
+    }
+
+    result = process_room_images(room, tmp_path)
+
+    assert result == {
+        "icon": "icon.png",
+        "hero_image": "hero.png"
+    }
+
+    assert mock_download.call_count == 2
+
+
