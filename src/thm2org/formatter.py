@@ -1,5 +1,5 @@
 from thm2org.types import RoomDict
-
+import pprint
 
 AUTHOR = "Jonathan Sanfer"
 OPTIONS = "toc:nil num:nil"
@@ -52,21 +52,28 @@ def format_output(room: RoomDict) -> str:
     lines.append(f"- *Difficulty:* {difficulty}")
     lines.append(f"- *Room Link:* [[{url}][TryHackMe - {room_name}]]")
     lines.append("")
-
+    
     for task in room.get("tasks", []):
         lines.append(f"* Task: {task.get('title', '')}")
-
+        pprint.pp(task)
         desc = task.get("description", "")
         if desc:
             lines.append(desc)
             lines.append("")
 
-        for q in task.get("questions", []):
-            lines.append("** Question")
-            lines.append(q.get("question", ""))
-        
+        questions = task.get("questions", [])
+
+        if questions:
+            lines.append("** Questions and Answers")
+            lines.append("")
+
+        for q in questions:
+            question = q.get("question", "")
             answer = q.get("answer")
             hint = q.get("hint")
+            
+            lines.append(f"> {question}")
+            lines.append("")
 
             if answer:
                 lines.append("*Answer:*")
