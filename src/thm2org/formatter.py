@@ -1,5 +1,5 @@
 from thm2org.types import RoomDict
-import pprint
+
 
 AUTHOR = "Jonathan Sanfer"
 OPTIONS = "toc:nil num:nil"
@@ -55,7 +55,7 @@ def format_output(room: RoomDict) -> str:
     
     for task in room.get("tasks", []):
         lines.append(f"* Task: {task.get('title', '')}")
-        pprint.pp(task)
+
         desc = task.get("description", "")
         if desc:
             lines.append(desc)
