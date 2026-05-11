@@ -1,6 +1,7 @@
 import pytest
 from thm2org.core import process_room
 from unittest.mock import patch
+from pathlib import Path
 
 
 @pytest.fixture
@@ -58,7 +59,7 @@ def test_process_room_uses_formatter_output(core_mocks):
     assert result == "test.org"
 
     mock_write.assert_called_once_with(
-        "test.org",
+        Path("test/test.org"),
         "formatted content"
     )
 
@@ -74,7 +75,7 @@ def test_process_room_writes_file(core_mocks):
     process_room("url", "file.org", False)
 
     mock_write.assert_called_once_with(
-        "file.org",
+        Path("file.org"),
         "formatted content"
     )
 

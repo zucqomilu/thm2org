@@ -2,7 +2,7 @@ import re
 from pathlib import Path
 
 
-def write_output(path, content) -> str:
+def write_output(path: Path, content: str) -> str:
     path = Path(path)
 
     path.parent.mkdir(parents=True, exist_ok=True)
