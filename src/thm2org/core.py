@@ -18,16 +18,24 @@ def process_room(url: str, output: str, headless: bool, debug: bool = False):
 
     parsed = parse_api(raw)
 
-    image_paths = process_room_images(
-        parsed,
-        Path("assets") / generate_filename(parsed["room_name"]).replace(".org", "")
-    )
+    filename = generate_filename(parsed["room_name"])
+    room_slug = filename.replace(".org", "")
 
-    parsed.update(image_paths)
+    room_dir = Path(room_slug)
+    room_dir.mkdir(parents=True, exist_ok=True)
+
+    assets_dir = room_dir / "assets"
+
+    process_room_images(parsed, assets_dir)
+
+    parsed["icon"] = "assets/icon.png"
+    parsed["hero_image"] = "assets/hero.png"
 
     result = format_output(parsed)
 
-    if not output:
-        output = generate_filename(parsed["room_name"])
+    org_path = room_dir / filename
 
-    return write_output(output, result)
+    if output:
+        org_path = Path(output)
+
+    return write_output(org_path, result)
