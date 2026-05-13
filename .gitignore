@@ -1,6 +1,7 @@
 .env
-__pycache__
-*.egg-info
+__pycache__/
+*.egg-info/
 storage_state.json
 debug_raw.json
-htmlcov
+htmlcov/
+.coverage
