@@ -11,7 +11,8 @@ def core_mocks():
          patch("thm2org.core.process_room_images") as images, \
          patch("thm2org.core.format_output") as fmt, \
          patch("thm2org.core.write_output") as write, \
-         patch("thm2org.core.dump_json") as dump:
+         patch("thm2org.core.dump_json") as dump, \
+         patch("thm2org.core.Path.mkdir"):
 
         yield extract, parse, images, fmt, write, dump
 
@@ -117,3 +118,19 @@ def test_process_room_debug_dumps_file(core_mocks):
     process_room("url", "", True, debug=True)
 
     mock_dump.assert_called_once_with({"data": []}, "debug_raw.json")
+
+
+@pytest.mark.unit
+def test_process_room_output_directory(core_mocks):
+    mock_extract, mock_parse, _, mock_format, mock_write, _ = core_mocks
+
+    mock_extract.return_value = {"data": []}
+    mock_parse.return_value = {"room_name": "How Websites Work", "tasks": []}
+    mock_format.return_value = "formatted content"
+
+    process_room("url", "/tmp/output", False)
+
+    mock_write.assert_called_once_with(
+        Path("/tmp/output/how_websites_work/how_websites_work.org"),
+        "formatted content"
+    )

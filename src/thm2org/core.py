@@ -22,6 +22,21 @@ def process_room(url: str, output: str, headless: bool, debug: bool = False):
     room_slug = filename.replace(".org", "")
 
     room_dir = Path(room_slug)
+
+    if output:
+        output_path = Path(output)
+
+        if output_path.suffix != ".org":
+            room_dir = output_path / room_slug
+            org_path = room_dir / filename
+
+        else:
+            org_path = output_path
+            room_dir = output_path.parent
+
+    else:
+        org_path = room_dir / filename
+
     room_dir.mkdir(parents=True, exist_ok=True)
 
     assets_dir = room_dir / "assets"
@@ -32,10 +47,5 @@ def process_room(url: str, output: str, headless: bool, debug: bool = False):
     parsed["hero_image"] = "assets/hero.png"
 
     result = format_output(parsed)
-
-    org_path = room_dir / filename
-
-    if output:
-        org_path = Path(output)
 
     return write_output(org_path, result)
