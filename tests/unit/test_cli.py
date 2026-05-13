@@ -152,3 +152,28 @@ def test_cli_login_help():
 
     assert result.exit_code == 0
     assert "Log in to TryHackMe" in result.output
+
+
+@patch("thm2org.cli.process_room")
+@pytest.mark.unit
+def test_run_handles_generic_exception(mock_process):
+    mock_process.side_effect = Exception("boom")
+
+    result = runner.invoke(
+        app,
+        ["run", "https://tryhackme.com/room/test"]
+    )
+
+    assert result.exit_code == 1
+    assert "Error: boom" in result.output
+
+
+@patch("thm2org.cli.process_room")
+@pytest.mark.unit
+def test_run_handles_runtime_error(mock_process):
+    mock_process.side_effect = RuntimeError("Something failed")
+
+    result = runner.invoke(app, ["run", "https://tryhackme.com/room/test"])
+
+    assert result.exit_code == 1
+    assert "Error: Something failed" in result.output

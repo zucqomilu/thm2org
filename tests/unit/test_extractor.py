@@ -1,7 +1,8 @@
 import pytest
 from thm2org.extractor import extract_room, fetch_room_data, extract_room_tasks, extract_room_details
 from thm2org.auth import is_valid_room_data, is_valid_url
-from unittest.mock import patch
+from unittest.mock import patch, MagicMock
+from thm2org.extractor import collect_responses
 
 
 @pytest.fixture
@@ -410,3 +411,178 @@ def test_extract_room_details_stops_after_first_valid():
     result = extract_room_details(responses)
 
     assert result["room_name"] == "First"
+
+
+@pytest.mark.unit
+def test_extract_room_details_ignores_non_dict_data():
+    responses = [
+        {
+            "url": "https://tryhackme.com/api/v2/rooms/details",
+            "status": 200,
+            "data": "bad"
+        }
+    ]
+
+    result = extract_room_details(responses)
+
+    assert result == {}
+
+
+@pytest.mark.unit
+def test_extract_room_details_ignores_non_dict_inner_data():
+    responses = [
+        {
+            "url": "https://tryhackme.com/api/v2/rooms/details",
+            "status": 200,
+            "data": {
+                "data": "bad"
+            }
+        }
+    ]
+
+    result = extract_room_details(responses)
+
+    assert result == {}
+
+
+@pytest.mark.unit
+def test_extract_room_details_ignores_bad_status():
+    responses = [
+        {
+            "url": "https://tryhackme.com/api/v2/rooms/details",
+            "status": 404,
+            "data": {}
+        }
+    ]
+
+    result = extract_room_details(responses)
+
+    assert result == {}
+
+
+@patch("thm2org.extractor.sync_playwright")
+@patch("thm2org.extractor.os.path.exists")
+@pytest.mark.unit
+def test_collect_responses(mock_exists, mock_playwright):
+    mock_exists.return_value = False
+
+    mock_response = MagicMock()
+    mock_response.url = "https://tryhackme.com/api/v2/rooms/tasks"
+    mock_response.status = 200
+    mock_response.json.return_value = {"data": []}
+
+    mock_page = MagicMock()
+    mock_context = MagicMock()
+    mock_browser = MagicMock()
+
+    mock_context.new_page.return_value = mock_page
+    mock_browser.new_context.return_value = mock_context
+
+    mock_p = MagicMock()
+    mock_p.chromium.launch.return_value = mock_browser
+
+    mock_playwright.return_value.__enter__.return_value = mock_p
+
+    captured_handler = None
+
+    def capture_event(_, handler):
+        nonlocal captured_handler
+        captured_handler = handler
+
+    mock_page.on.side_effect = capture_event
+
+    result = collect_responses(
+        "https://tryhackme.com/room/test",
+        True
+    )
+
+    assert captured_handler is not None
+
+    captured_handler(mock_response)
+
+    assert result == [
+        {
+            "url": mock_response.url,
+            "status": 200,
+            "data": {"data": []}
+        }
+    ]
+
+    mock_browser.close.assert_called_once()
+
+
+@patch("thm2org.extractor.sync_playwright")
+@patch("thm2org.extractor.os.path.exists")
+@pytest.mark.unit
+def test_collect_responses_handles_bad_json(
+    mock_exists,
+    mock_playwright
+):
+    mock_exists.return_value = False
+
+    mock_response = MagicMock()
+    mock_response.url = "https://tryhackme.com/api/v2/rooms/tasks"
+    mock_response.status = 200
+    mock_response.json.side_effect = Exception("bad json")
+
+    mock_page = MagicMock()
+    mock_context = MagicMock()
+    mock_browser = MagicMock()
+
+    mock_context.new_page.return_value = mock_page
+    mock_browser.new_context.return_value = mock_context
+
+    mock_p = MagicMock()
+    mock_p.chromium.launch.return_value = mock_browser
+
+    mock_playwright.return_value.__enter__.return_value = mock_p
+
+    captured_handler = None
+
+    def capture_event(_, handler):
+        nonlocal captured_handler
+        captured_handler = handler
+
+    mock_page.on.side_effect = capture_event
+
+    result = collect_responses(
+        "https://tryhackme.com/room/test",
+        True
+    )
+
+    assert captured_handler is not None
+
+    captured_handler(mock_response)
+
+    assert result == []
+
+
+@patch("thm2org.extractor.sync_playwright")
+@patch("thm2org.extractor.os.path.exists")
+@pytest.mark.unit
+def test_collect_responses_uses_storage_state(
+    mock_exists,
+    mock_playwright
+):
+    mock_exists.return_value = True
+
+    mock_page = MagicMock()
+    mock_context = MagicMock()
+    mock_browser = MagicMock()
+
+    mock_context.new_page.return_value = mock_page
+    mock_browser.new_context.return_value = mock_context
+
+    mock_p = MagicMock()
+    mock_p.chromium.launch.return_value = mock_browser
+
+    mock_playwright.return_value.__enter__.return_value = mock_p
+
+    collect_responses(
+        "https://tryhackme.com/room/test",
+        True
+    )
+
+    mock_browser.new_context.assert_called_once_with(
+        storage_state="storage_state.json"
+    )

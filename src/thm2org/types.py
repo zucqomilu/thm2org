@@ -21,5 +21,5 @@ class RoomDict(TypedDict):
     difficulty: str | None
     summary: str
     code: str
-    hero_image: str
-    icon: str
+    hero_image: str | None
+    icon: str | None

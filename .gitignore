@@ -1,5 +1,6 @@
 .env
 __pycache__
-thm2org.egg-info
+*.egg-info
 storage_state.json
 debug_raw.json
+htmlcov

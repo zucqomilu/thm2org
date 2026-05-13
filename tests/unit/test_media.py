@@ -149,3 +149,55 @@ def test_process_room_images(mock_download, tmp_path):
     assert mock_download.call_count == 2
 
 
+@patch("thm2org.media.download_and_process_image")
+def test_process_room_images_missing_icon(
+    mock_download,
+    tmp_path
+):
+    mock_download.return_value = "hero.png"
+
+    room: RoomDict = {
+        "room_name": "",
+        "tasks": [],
+        "path": None,
+        "topic": "",
+        "difficulty": "",
+        "summary": "",
+        "code": "",
+        "icon": None,
+        "hero_image": "hero_url"
+    }
+
+    result = process_room_images(room, tmp_path)
+
+    assert result["icon"] == ""
+    assert result["hero_image"] == "hero.png"
+
+    mock_download.assert_called_once()
+
+
+@patch("thm2org.media.download_and_process_image")
+def test_process_room_images_missing_hero(
+    mock_download,
+    tmp_path
+):
+    mock_download.return_value = "icon.png"
+
+    room: RoomDict = {
+        "room_name": "",
+        "tasks": [],
+        "path": None,
+        "topic": "",
+        "difficulty": "",
+        "summary": "",
+        "code": "",
+        "icon": "icon_url",
+        "hero_image": None
+    }
+
+    result = process_room_images(room, tmp_path)
+
+    assert result["icon"] == "icon.png"
+    assert result["hero_image"] == ""
+
+    mock_download.assert_called_once()

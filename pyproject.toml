@@ -32,3 +32,10 @@ markers = [
   "integration: tests involving multiple components or real data",
   "docs: documentation tests"
 ]
+
+[tool.coverage.run]
+source = ["src/thm2org"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
