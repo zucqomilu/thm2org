@@ -200,3 +200,82 @@ def test_cli_handles_unknown_error(mock_process):
 
     assert result.exit_code == 1
     assert "Error: boom" in result.output
+
+
+@pytest.mark.unit
+@patch("thm2org.cli.logger")
+@patch("thm2org.cli.process_room")
+def test_run_logs_start(_, mock_logger):
+    result = runner.invoke(app, ["run", "https://tryhackme.com/room/test"])
+
+    assert result.exit_code == 0
+
+    mock_logger.info.assert_any_call(
+        "Processing room url=%s output=%s headless=%s debug=%s",
+        "https://tryhackme.com/room/test",
+        None,
+        False,
+        False,
+    )
+
+
+@pytest.mark.unit
+@patch("thm2org.cli.logger")
+@patch("thm2org.cli.process_room")
+def test_run_logs_auth_failure(mock_process, mock_logger):
+    mock_process.side_effect = RuntimeError("Session expired")
+
+    result = runner.invoke(app, ["run", "https://tryhackme.com/room/test"])
+
+    assert result.exit_code == 1
+
+    mock_logger.error.assert_called_once_with(
+        "Authentication failed: session expired"
+    )
+
+
+@pytest.mark.unit
+@patch("thm2org.cli.logger")
+@patch("thm2org.cli.process_room")
+def test_run_logs_generic_runtime_error(mock_process, mock_logger):
+    mock_process.side_effect = RuntimeError("Something failed")
+
+    result = runner.invoke(app, ["run", "https://tryhackme.com/room/test"])
+
+    assert result.exit_code == 1
+
+    mock_logger.error.assert_called_once_with(
+        "Runtime error: %s",
+        "Something failed"
+    )
+
+
+@pytest.mark.unit
+@patch("thm2org.cli.logger")
+@patch("thm2org.cli.process_room")
+def test_run_logs_unexpected_exception(mock_process, mock_logger):
+    mock_process.side_effect = Exception("boom")
+
+    result = runner.invoke(app, ["run", "https://tryhackme.com/room/test"])
+
+    assert result.exit_code == 1
+
+    mock_logger.exception.assert_called_once()
+
+
+@pytest.mark.unit
+@patch("thm2org.cli.logger")
+@patch("thm2org.cli.save_login_state")
+def test_login_logs_refresh(_, mock_logger):
+    result = runner.invoke(app, ["login"])
+
+    assert result.exit_code == 0
+
+    mock_logger.info.assert_any_call(
+        "Starting login flow"
+    )
+
+    mock_logger.info.assert_any_call(
+        "Session refreshed"
+    )
+

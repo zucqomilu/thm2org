@@ -1,7 +1,11 @@
+import logging
 import typer
 from urllib.parse import urlparse
 from thm2org.core import process_room
 from thm2org.auth import save_login_state
+
+
+logger = logging.getLogger(__name__)
 
 
 app = typer.Typer()
@@ -21,23 +25,30 @@ def run(
 ):
     
     if not is_valid_url(url):
+        logger.warning("Invalid URL supplied: %s", url)
         typer.echo("Invalid URL")
         raise typer.Exit(code=1)
 
     try:
+        logger.info("Processing room url=%s output=%s headless=%s debug=%s", url, output, headless, debug)
         process_room(url, output, headless, debug)
 
     except RuntimeError as e:
         if "Session expired" in str(e):
+            logger.error("Authentication failed: session expired")
             typer.echo("Authentication failed. Run `thm2org login` to re-authenticate.")
         else:
+            logger.error("Runtime error: %s", str(e))
             typer.echo(f"Error: {e}")
         raise typer.Exit(code=1)
 
     except Exception as e:
+        logger.exception("Unexpected application error")
         typer.echo(f"Error: {e}")
         raise typer.Exit(code=1)
 
+    logger.exception("Unexpected application error")
+    
     typer.echo(f"URL: {url}")
     typer.echo(f"Output: {output}")
     typer.echo(f"Headless: {headless}")
@@ -45,7 +56,12 @@ def run(
 
 @app.command(help="Log in to TryHackMe and store session locally.")
 def login():
+    logger.info("Starting login flow")
+    
     save_login_state()
+
+    logger.info("Session refreshed")
+
     typer.echo("Session refreshed")
 
 
