@@ -240,3 +240,49 @@ def test_save_login_state(mock_playwright, _):
     )
 
     mock_browser.close.assert_called_once()
+
+
+@pytest.mark.unit
+def test_session_logs_warning_on_401(caplog):
+    responses = [
+        make_response({}, status=401)
+    ]
+
+    with caplog.at_level("WARNING"):
+        assert is_session_valid(responses) is False
+
+    assert "Session invalid" in caplog.text
+
+
+@pytest.mark.unit
+def test_session_logs_success(caplog):
+    responses = [
+        make_response({"data": []}, status=200)
+    ]
+
+    with caplog.at_level("INFO"):
+        assert is_session_valid(responses) is True
+
+    assert "Session validation successful" in caplog.text
+
+
+@pytest.mark.unit
+def test_session_logs_no_valid_response(caplog):
+    responses = []
+
+    with caplog.at_level("WARNING"):
+        assert is_session_valid(responses) is False
+
+    assert "No valid room task response found" in caplog.text
+
+
+@pytest.mark.unit
+@patch("thm2org.auth.sync_playwright")
+def test_save_login_state_logs_exception(mock_playwright, caplog):
+    mock_playwright.side_effect = RuntimeError("boom")
+
+    with caplog.at_level("ERROR"):
+        with pytest.raises(RuntimeError):
+            save_login_state()
+
+    assert "Failed to save login state" in caplog.text

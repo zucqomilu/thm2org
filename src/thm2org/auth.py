@@ -1,5 +1,9 @@
+import logging
 from playwright.sync_api import sync_playwright
 from urllib.parse import urlparse
+
+
+logger = logging.getLogger(__name__)
 
 
 def is_valid_url(url: str) -> bool:
@@ -55,34 +59,51 @@ def is_session_valid(responses: list) -> bool:
             continue
 
         if res["status"] in (401, 403):
+            logger.warning("Session invalid: received status %s", res["status"])
             return False
 
         if res["status"] == 200:
             data = res.get("data")
 
             if not isinstance(data, dict):
+                logger.error("Session validation received non-dict response")
                 return False
 
             if is_valid_room_data(data):
+                logger.info("Session validation successful")
                 return True
 
+    logger.warning("No valid room task response found during session validation")
     return False
 
 
 def save_login_state(path: str = "storage_state.json"):
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)  # MUST be visible
-        context = browser.new_context()
-        page = context.new_page()
+    try:
+        with sync_playwright() as p:
+            logger.info("Starting TryHackMe login flow")
+        
+            browser = p.chromium.launch(headless=False)  # MUST be visible
+            context = browser.new_context()
+            page = context.new_page()
 
-        page.goto("https://tryhackme.com/login")
+            logger.info("Opening TryHackMe login page")
+        
+            page.goto("https://tryhackme.com/login")
 
-        print("\n👉 Log in manually in the opened browser...")
-        print("👉 Press ENTER here when done\n")
+            print("\n👉 Log in manually in the opened browser...")
+            print("👉 Press ENTER here when done\n")
 
-        input()
+            input()
 
-        context.storage_state(path=path)
-        browser.close()
+            logger.info("Saving Playwright session state to %s", path)
+        
+            context.storage_state(path=path)
+            browser.close()
 
-        print(f"✅ Session saved to {path}")
+            logger.info("Session saved successfully")
+        
+            print(f"✅ Session saved to {path}")
+            
+    except Exception:
+        logger.exception("Failed to save login state")
+        raise

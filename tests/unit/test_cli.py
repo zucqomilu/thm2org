@@ -154,8 +154,8 @@ def test_cli_login_help():
     assert "Log in to TryHackMe" in result.output
 
 
-@patch("thm2org.cli.process_room")
 @pytest.mark.unit
+@patch("thm2org.cli.process_room")
 def test_run_handles_generic_exception(mock_process):
     mock_process.side_effect = Exception("boom")
 
@@ -168,8 +168,8 @@ def test_run_handles_generic_exception(mock_process):
     assert "Error: boom" in result.output
 
 
-@patch("thm2org.cli.process_room")
 @pytest.mark.unit
+@patch("thm2org.cli.process_room")
 def test_run_handles_runtime_error(mock_process):
     mock_process.side_effect = RuntimeError("Something failed")
 
@@ -177,3 +177,26 @@ def test_run_handles_runtime_error(mock_process):
 
     assert result.exit_code == 1
     assert "Error: Something failed" in result.output
+
+
+@pytest.mark.unit
+@patch("thm2org.cli.process_room")
+def test_cli_authentication_failure(mock_process):
+    mock_process.side_effect = RuntimeError("Session expired")
+
+    result = runner.invoke(app, ["run", "https://tryhackme.com/room/test"])
+
+    assert result.exit_code == 1
+
+    assert "Authentication failed" in result.output
+    
+
+@pytest.mark.unit
+@patch("thm2org.cli.process_room")
+def test_cli_handles_unknown_error(mock_process):
+    mock_process.side_effect = Exception("boom")
+
+    result = runner.invoke(app, ["run", "https://tryhackme.com/room/test"])
+
+    assert result.exit_code == 1
+    assert "Error: boom" in result.output

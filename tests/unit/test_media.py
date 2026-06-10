@@ -1,14 +1,17 @@
+import pytest
+import requests
 from thm2org.media import download_and_process_image, process_room_images
 from unittest.mock import patch, MagicMock
-
 from thm2org.types import RoomDict
 
 
+@pytest.mark.unit
 def test_download_image_empty_url(tmp_path):
     result = download_and_process_image("", tmp_path / "test.png")
     assert result == ""
 
 
+@pytest.mark.unit
 def test_download_image_already_exists(tmp_path):
     output = tmp_path / "image.png"
     output.touch()  # create file
@@ -21,6 +24,7 @@ def test_download_image_already_exists(tmp_path):
     assert result.endswith(".png")
 
 
+@pytest.mark.unit
 @patch("thm2org.media.requests.get")
 @patch("thm2org.media.Image.open")
 def test_download_image_png(mock_open, mock_get, tmp_path):
@@ -48,6 +52,7 @@ def test_download_image_png(mock_open, mock_get, tmp_path):
     assert result.endswith(".png")
 
 
+@pytest.mark.unit
 @patch("thm2org.media.cairosvg.svg2png")
 @patch("thm2org.media.Image.open")
 @patch("thm2org.media.requests.get")
@@ -76,6 +81,7 @@ def test_download_image_svg(mock_get, mock_open, mock_svg, tmp_path):
     assert result.endswith(".png")
 
 
+@pytest.mark.unit
 @patch("thm2org.media.requests.get")
 @patch("thm2org.media.Image.open")
 def test_resize_applied(mock_open, mock_get, tmp_path):
@@ -99,6 +105,7 @@ def test_resize_applied(mock_open, mock_get, tmp_path):
     mock_img.resize.assert_called_once()
 
 
+@pytest.mark.unit
 @patch("thm2org.media.requests.get")
 @patch("thm2org.media.Image.open")
 def test_max_width_applied(mock_open, mock_get, tmp_path):
@@ -123,6 +130,7 @@ def test_max_width_applied(mock_open, mock_get, tmp_path):
     mock_img.resize.assert_called_once()
 
 
+@pytest.mark.unit
 @patch("thm2org.media.download_and_process_image")
 def test_process_room_images(mock_download, tmp_path):
     mock_download.side_effect = ["icon.png", "hero.png"]
@@ -149,6 +157,7 @@ def test_process_room_images(mock_download, tmp_path):
     assert mock_download.call_count == 2
 
 
+@pytest.mark.unit
 @patch("thm2org.media.download_and_process_image")
 def test_process_room_images_missing_icon(
     mock_download,
@@ -176,6 +185,7 @@ def test_process_room_images_missing_icon(
     mock_download.assert_called_once()
 
 
+@pytest.mark.unit
 @patch("thm2org.media.download_and_process_image")
 def test_process_room_images_missing_hero(
     mock_download,
@@ -201,3 +211,79 @@ def test_process_room_images_missing_hero(
     assert result["hero_image"] == ""
 
     mock_download.assert_called_once()
+
+
+@pytest.mark.unit
+@patch("thm2org.media.requests.get")
+def test_download_image_handles_timeout(mock_get, tmp_path):
+    mock_get.side_effect = requests.Timeout
+
+    result = download_and_process_image(
+        "http://example.com/test.png",
+        tmp_path / "img.png"
+    )
+
+    assert result == ""
+
+
+@pytest.mark.unit
+@patch("thm2org.media.requests.get")
+def test_download_image_handles_connection_error(mock_get, tmp_path):
+    mock_get.side_effect = requests.ConnectionError
+
+    result = download_and_process_image(
+        "http://example.com/test.png",
+        tmp_path / "img.png"
+    )
+
+    assert result == ""
+
+
+@pytest.mark.unit
+@patch("thm2org.media.logger")
+def test_download_image_logs_empty_url(
+    mock_logger,
+    tmp_path,
+):
+    result = download_and_process_image(
+        "",
+        tmp_path / "img.png",
+    )
+
+    assert result == ""
+
+    mock_logger.warning.assert_called_once_with(
+        "No image URL provided"
+    )
+
+
+@pytest.mark.unit
+@patch("thm2org.media.logger")
+def test_download_image_logs_cached_file(mock_logger, tmp_path):
+    output = tmp_path / "img.png"
+    output.touch()
+
+    download_and_process_image(
+        "http://example.com/test.png",
+        output,
+    )
+
+    mock_logger.info.assert_called_once()
+
+
+@pytest.mark.unit
+@patch("thm2org.media.logger")
+@patch("thm2org.media.requests.get")
+def test_download_image_logs_network_failure(mock_get, mock_logger, tmp_path):
+    mock_get.side_effect = requests.Timeout(
+        "timeout"
+    )
+
+    result = download_and_process_image(
+        "http://example.com/test.png",
+        tmp_path / "img.png",
+    )
+
+    assert result == ""
+
+    mock_logger.exception.assert_called_once()
