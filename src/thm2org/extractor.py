@@ -11,6 +11,7 @@ def collect_responses(url: str, headless: bool) -> list:
     storage_path = "storage_state.json"
     responses = []
 
+    logger.info("Collecting API responses from %s", url)
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=headless)
 
@@ -36,22 +37,24 @@ def collect_responses(url: str, headless: bool) -> list:
                         "status": response.status,
                         "data": data
                     })
-                    print("Stored response:", responses[-1]["url"])
+                    logger.info("Captured API response: %s", response.url)
 
             except Exception:
-                # Ignore bad JSON safely
+                logger.exception("Failed to parse API response JSON")
                 pass
 
         # Attach listener BEFORE navigation
         page.on("response", handle_response)
 
-        # Navigate to room
+        logger.info("Navigating to room page")
         page.goto(url, timeout=60000)
 
         # Give time for async API calls to complete
         page.wait_for_timeout(5000)
 
         browser.close()
+
+        logger.info("Collected %d API responses", len(responses))
 
     return responses
 
@@ -72,6 +75,8 @@ def extract_room_details(responses: list) -> dict:
         if not isinstance(inner, dict):
             continue
 
+        logger.info("Extracted room details: %s", inner.get("title", ""))
+
         return {
             "room_name": inner.get("title", ""),
             "difficulty": inner.get("difficulty"),
@@ -81,6 +86,8 @@ def extract_room_details(responses: list) -> dict:
             "icon": inner.get("imageURL"),
             "code": inner.get("code"),
         }
+
+    logger.warning("No room details found in responses")
 
     return {}
 
@@ -101,20 +108,29 @@ def extract_room_tasks(responses: list) -> dict:
         if not is_valid_room_data(data):
             continue
 
+        logger.info("Extracted %d tasks", len(data.get("data", [])))
+
         return data
+
+    logger.warning("No valid task data found")
 
     return {}
 
 
 def fetch_room_data(url: str, headless: bool) -> dict:
+    logger.info("Fetching room data")
+
     responses = collect_responses(url, headless)
     
     if not is_session_valid(responses):
+        logger.error("TryHackMe session expired")
         raise RuntimeError("Session expired")
 
     details = extract_room_details(responses)
     tasks = extract_room_tasks(responses)
-    
+
+    logger.info("Room extraction complete")
+
     return {
         "room_name": details.get("room_name", ""),
         "tasks": tasks,
@@ -124,7 +140,10 @@ def fetch_room_data(url: str, headless: bool) -> dict:
 
 def extract_room(url: str, headless: bool) -> dict:
     if not is_valid_url(url):
+        logger.error("Invalid room URL: %s", url)
         raise ValueError("Invalid URL")
+
+    logger.info("Starting room extraction: %s", url)
 
     return fetch_room_data(url, headless)
     

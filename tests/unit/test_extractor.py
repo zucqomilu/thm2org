@@ -586,3 +586,91 @@ def test_collect_responses_uses_storage_state(
     mock_browser.new_context.assert_called_once_with(
         storage_state="storage_state.json"
     )
+
+
+@patch("thm2org.extractor.logger")
+def test_extract_room_details_logs_room_name(mock_logger):
+    responses = [
+        {
+            "url": "https://tryhackme.com/api/v2/rooms/details",
+            "status": 200,
+            "data": {
+                "data": {
+                    "title": "Test Room"
+                }
+            }
+        }
+    ]
+
+    extract_room_details(responses)
+
+    mock_logger.info.assert_called_with(
+        "Extracted room details: %s",
+        "Test Room"
+    )
+
+
+@patch("thm2org.extractor.logger")
+def test_extract_room_details_logs_missing_data(mock_logger):
+    extract_room_details([])
+
+    mock_logger.warning.assert_called_with(
+        "No room details found in responses"
+    )
+
+
+@patch("thm2org.extractor.logger")
+def test_extract_room_tasks_logs_task_count(mock_logger):
+    data = {
+        "data": [
+            make_valid_task()
+        ]
+    }
+
+    extract_room_tasks([
+        make_response(data)
+    ])
+
+    mock_logger.info.assert_called_with(
+        "Extracted %d tasks",
+        1
+    )
+
+
+@patch("thm2org.extractor.logger")
+def test_extract_room_tasks_logs_no_tasks(mock_logger):
+    extract_room_tasks([])
+
+    mock_logger.warning.assert_called_with(
+        "No valid task data found"
+    )
+
+
+@patch("thm2org.extractor.logger")
+@patch("thm2org.extractor.collect_responses")
+def test_fetch_room_data_logs_session_expired(
+    mock_collect,
+    mock_logger
+):
+    mock_collect.return_value = []
+
+    with pytest.raises(RuntimeError):
+        fetch_room_data(
+            "https://tryhackme.com/room/test",
+            True
+        )
+
+    mock_logger.error.assert_called_with(
+        "TryHackMe session expired"
+    )
+
+
+@patch("thm2org.extractor.logger")
+def test_extract_room_logs_invalid_url(mock_logger):
+    with pytest.raises(ValueError):
+        extract_room("bad-url", True)
+
+    mock_logger.error.assert_called_with(
+        "Invalid room URL: %s",
+        "bad-url"
+    )
