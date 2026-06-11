@@ -134,3 +134,94 @@ def test_process_room_output_directory(core_mocks):
         Path("/tmp/output/how_websites_work/how_websites_work.org"),
         "formatted content"
     )
+
+
+@pytest.mark.unit
+@patch("thm2org.core.logger")
+def test_process_room_logs_start(mock_logger, core_mocks):
+    mock_extract, mock_parse, _, mock_format, mock_write, _ = core_mocks
+
+    mock_extract.return_value = {"data": []}
+    mock_parse.return_value = {"room_name": "test", "tasks": []}
+    mock_format.return_value = "content"
+    mock_write.return_value = "test/test.org"
+
+    process_room("https://tryhackme.com/room/test", "", False)
+
+    mock_logger.info.assert_any_call(
+        "Starting room processing url=%s output=%s headless=%s debug=%s",
+        "https://tryhackme.com/room/test",
+        "",
+        False,
+        False,
+    )
+
+
+@pytest.mark.unit
+@patch("thm2org.core.logger")
+def test_process_room_logs_extractor_failure(mock_logger, core_mocks):
+    mock_extract, _, _, _, _, _ = core_mocks
+    mock_extract.return_value = None
+
+    with pytest.raises(ValueError):
+        process_room("url", "", False)
+
+    mock_logger.error.assert_called_once_with(
+        "Extractor returned no data for url=%s",
+        "url"
+    )
+
+
+@pytest.mark.unit
+@patch("thm2org.core.logger")
+def test_process_room_logs_debug_dump(mock_logger, core_mocks):
+    mock_extract, mock_parse, _, mock_format, _, _ = core_mocks
+
+    mock_extract.return_value = {"data": []}
+    mock_parse.return_value = {"room_name": "test", "tasks": []}
+    mock_format.return_value = "output"
+
+    process_room("url", "", False, debug=True)
+
+    mock_logger.debug.assert_any_call(
+        "Writing debug dump to debug_raw.json"
+    )
+
+
+@pytest.mark.unit
+@patch("thm2org.core.logger")
+def test_process_room_logs_output_directory(mock_logger, core_mocks):
+    mock_extract, mock_parse, _, mock_format, mock_write, _ = core_mocks
+
+    mock_extract.return_value = {"data": []}
+    mock_parse.return_value = {
+        "room_name": "How Websites Work",
+        "tasks": []
+    }
+    mock_format.return_value = "formatted content"
+    mock_write.return_value = "ok"
+
+    process_room("url", "/tmp/output", False)
+
+    mock_logger.info.assert_any_call(
+        "Using output directory: %s",
+        Path("/tmp/output")
+    )
+
+
+@pytest.mark.unit
+@patch("thm2org.core.logger")
+def test_process_room_logs_success(mock_logger, core_mocks):
+    mock_extract, mock_parse, _, mock_format, mock_write, _ = core_mocks
+
+    mock_extract.return_value = {"data": []}
+    mock_parse.return_value = {"room_name": "test", "tasks": []}
+    mock_format.return_value = "content"
+    mock_write.return_value = "test/test.org"
+
+    process_room("url", "", False)
+
+    mock_logger.info.assert_any_call(
+        "Room processed successfully: %s",
+        "test/test.org"
+    )
