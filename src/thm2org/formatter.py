@@ -1,4 +1,8 @@
+import logging
 from thm2org.types import RoomDict
+
+
+logger = logging.getLogger(__name__)
 
 
 AUTHOR = "Jonathan Sanfer"
@@ -15,6 +19,8 @@ def format_output(room: RoomDict) -> str:
     code = room.get("code", "")
     url = f"https://tryhackme.com/room/{code}"
     lines = []
+
+    logger.info("Formatting room: %s", room_name)
 
     lines.append(f"#+TITLE: {room_name}")
     lines.append(f"#+AUTHOR: {AUTHOR}")
@@ -52,8 +58,12 @@ def format_output(room: RoomDict) -> str:
     lines.append(f"- *Difficulty:* {difficulty}")
     lines.append(f"- *Room Link:* [[{url}][TryHackMe - {room_name}]]")
     lines.append("")
-    
+
+    logger.info("Formatting %d tasks", len(room.get("tasks", [])))
+
     for task in room.get("tasks", []):
+        logger.info("Formatting task: %s", task.get("title", ""))
+
         lines.append(f"* Task: {task.get('title', '')}")
 
         desc = task.get("description", "")
@@ -62,6 +72,8 @@ def format_output(room: RoomDict) -> str:
             lines.append("")
 
         questions = task.get("questions", [])
+
+        logger.info("Formatting %d questions", len(questions))
 
         if questions:
             lines.append("** Questions and Answers")
@@ -93,5 +105,7 @@ def format_output(room: RoomDict) -> str:
     lines.append("#+ATTR_MARKDOWN: :alt ALT_TEXT_HERE")
     lines.append(f"[[{icon}]]")
     lines.append("")
+
+    logger.info("Finished formatting room: %s", room_name)
 
     return "\n".join(lines).strip()
