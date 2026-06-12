@@ -1,5 +1,6 @@
 import pytest
 from thm2org.parser import parse_api, strip_html
+from unittest.mock import patch
 
 
 @pytest.mark.unit
@@ -588,3 +589,156 @@ def test_parse_api_contract_types():
     assert isinstance(q["question"], str)
     assert q["answer"] is None or isinstance(q["answer"], str)
     assert q["hint"] is None or isinstance(q["hint"], str)
+
+
+@pytest.mark.unit
+@patch("thm2org.parser.logger")
+def test_parse_api_logs_start(mock_logger):
+    parse_api({})
+
+    mock_logger.info.assert_any_call(
+        "Parsing API response"
+    )
+
+
+@pytest.mark.unit
+@patch("thm2org.parser.logger")
+def test_parse_api_logs_room_name(mock_logger):
+    parse_api({
+        "room_name": "Test Room",
+        "tasks": {}
+    })
+
+    mock_logger.info.assert_any_call(
+        "Parsing room: %s",
+        "Test Room"
+    )
+
+
+@pytest.mark.unit
+@patch("thm2org.parser.logger")
+def test_parse_api_logs_task_count(mock_logger):
+    parse_api({
+        "room_name": "Room",
+        "tasks": {
+            "data": [
+                {},
+                {}
+            ]
+        }
+    })
+
+    mock_logger.info.assert_any_call(
+        "Found %d raw tasks",
+        2
+    )
+
+
+@pytest.mark.unit
+@patch("thm2org.parser.logger")
+def test_parse_api_logs_invalid_task(mock_logger):
+    parse_api({
+        "tasks": {
+            "data": [
+                "not-a-dict"
+            ]
+        }
+    })
+
+    mock_logger.warning.assert_called_with(
+        "Skipping invalid task entry"
+    )
+
+
+@pytest.mark.unit
+@patch("thm2org.parser.logger")
+def test_parse_api_logs_invalid_question(mock_logger):
+    parse_api({
+        "tasks": {
+            "data": [
+                {
+                    "title": "Task",
+                    "description": "",
+                    "questions": [
+                        "bad-question"
+                    ]
+                }
+            ]
+        }
+    })
+
+    mock_logger.warning.assert_called_with(
+        "Skipping invalid question entry"
+    )
+
+
+@pytest.mark.unit
+@patch("thm2org.parser.logger")
+def test_parse_api_logs_task_title(mock_logger):
+    parse_api({
+        "tasks": {
+            "data": [
+                {
+                    "title": "Enumeration",
+                    "description": "",
+                    "questions": []
+                }
+            ]
+        }
+    })
+
+    mock_logger.info.assert_any_call(
+        "Parsed task: %s",
+        "Enumeration"
+    )
+
+
+@pytest.mark.unit
+@patch("thm2org.parser.logger")
+def test_parse_api_logs_completion(mock_logger):
+    parse_api({
+        "tasks": {
+            "data": []
+        }
+    })
+
+    mock_logger.info.assert_any_call(
+        "Finished parsing %d tasks",
+        0
+    )
+
+
+@patch("thm2org.parser.logger")
+def test_parse_api_logs_invalid_room_name(mock_logger):
+    raw = {
+        "room_name": 123,
+        "tasks": {"data": []},
+        "details": {}
+    }
+
+    result = parse_api(raw)
+
+    assert result["room_name"] == ""
+
+    mock_logger.warning.assert_any_call(
+        "Room name missing or invalid"
+    )
+
+
+@patch("thm2org.parser.logger")
+def test_parse_api_logs_invalid_tasks_data(mock_logger):
+    raw = {
+        "room_name": "Test Room",
+        "tasks": {
+            "data": "not-a-list"
+        },
+        "details": {}
+    }
+
+    result = parse_api(raw)
+
+    assert result["tasks"] == []
+
+    mock_logger.warning.assert_any_call(
+        "Data list missing or invalid",
+    )

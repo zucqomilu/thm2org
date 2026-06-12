@@ -1,6 +1,10 @@
+import logging
 import re
 from html import unescape
 from thm2org.types import RoomDict
+
+
+logger = logging.getLogger(__name__)
 
 
 def normalize_optional(text: str | None) -> str | None:
@@ -36,6 +40,8 @@ def strip_html(text: str | None) -> str:
 
 
 def parse_api(raw: dict) -> RoomDict:
+    logger.info("Parsing API response")
+    
     tasks = []
 
     data = raw.get("tasks", {})
@@ -44,11 +50,17 @@ def parse_api(raw: dict) -> RoomDict:
         data = data.get("data", [])
 
     if not isinstance(data, list):
+        logger.warning("Data list missing or invalid")
         data = []
+
+    logger.info("Found %d raw tasks", len(data))
 
     room_name = raw.get("room_name")
     if not isinstance(room_name, str):
+        logger.warning("Room name missing or invalid")
         room_name = ""
+
+    logger.info("Parsing room: %s", room_name)
 
     details = raw.get("details", {})
 
@@ -76,6 +88,7 @@ def parse_api(raw: dict) -> RoomDict:
     
     for task in data:
         if not isinstance(task, dict):
+            logger.warning("Skipping invalid task entry")
             continue
 
         questions_raw = task.get("questions", [])
@@ -86,6 +99,7 @@ def parse_api(raw: dict) -> RoomDict:
         
         for q in questions_raw:
             if not isinstance(q, dict):
+                logger.warning("Skipping invalid question entry")
                 continue
             
             progress = q.get("progress") or {}
@@ -107,6 +121,10 @@ def parse_api(raw: dict) -> RoomDict:
             "description": strip_html(task.get("description", "")),
             "questions": questions
         })
+
+        logger.info("Parsed task: %s", title)
+
+    logger.info("Finished parsing %d tasks", len(tasks))
 
     return {
         "room_name": room_name,
