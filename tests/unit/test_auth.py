@@ -230,7 +230,7 @@ def test_save_login_state(mock_playwright, _):
 
     save_login_state("test.json")
 
-    mock_p.chromium.launch.assert_called_once_with(headless=False)
+    mock_p.chromium.launch.assert_called_once_with(channel='chrome', headless=False)
     mock_page.goto.assert_called_once_with(
         "https://tryhackme.com/login"
     )

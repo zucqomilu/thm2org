@@ -1,6 +1,7 @@
 import logging
 from playwright.sync_api import sync_playwright
 from urllib.parse import urlparse
+from thm2org.utils import apply_stealth
 
 
 logger = logging.getLogger(__name__)
@@ -82,9 +83,11 @@ def save_login_state(path: str = "storage_state.json"):
         with sync_playwright() as p:
             logger.info("Starting TryHackMe login flow")
         
-            browser = p.chromium.launch(headless=False)  # MUST be visible
+            browser = p.chromium.launch(channel="chrome", headless=False)  # MUST be visible
             context = browser.new_context()
             page = context.new_page()
+
+            apply_stealth(page)
 
             logger.info("Opening TryHackMe login page")
         
