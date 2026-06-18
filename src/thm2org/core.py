@@ -12,8 +12,7 @@ logger = logging.getLogger(__name__)
 
 
 def process_room(url: str, output: str, headless: bool, debug: bool = False):
-    logger.info(
-        "Starting room processing url=%s output=%s headless=%s debug=%s",
+    logger.info("Starting room processing url=%s output=%s headless=%s debug=%s",
         url, output, headless, debug
     )
     

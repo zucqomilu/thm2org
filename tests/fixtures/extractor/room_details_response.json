@@ -1,0 +1,11 @@
+{
+    "data": {
+        "title": "Packets & Frames",
+        "difficulty": "easy",
+        "type": "walkthrough",
+        "description": "Packets and frames explanation",
+        "headerImage": "hero.png",
+        "imageURL": "icon.png",
+        "code": "packetsframes"
+    }
+}

@@ -6,7 +6,7 @@ from pathlib import Path
 logger = logging.getLogger(__name__)
 
 
-def write_output(path: Path, content: str) -> str:
+def write_output(path: Path, content: str) -> Path:
     path = Path(path)
 
     logger.info("Writing output file: %s", path)
@@ -23,7 +23,7 @@ def write_output(path: Path, content: str) -> str:
 
     logger.info("Successfully wrote output file: %s", path)
 
-    return str(path)
+    return path
 
 
 def generate_filename(room_name: str) -> str:

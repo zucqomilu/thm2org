@@ -4,7 +4,7 @@ from thm2org.parser import parse_api
 
 @pytest.mark.integration
 def test_parse_real_fixture(load_fixture):
-    raw = load_fixture("room_packetsframes.json")
+    raw = load_fixture("parser/room_packetsframes.json")
 
     result = parse_api(raw)
 
@@ -13,7 +13,7 @@ def test_parse_real_fixture(load_fixture):
 
 @pytest.mark.integration
 def test_parse_api_real_fixture(load_fixture):
-    raw = load_fixture("room_packetsframes.json")
+    raw = load_fixture("parser/room_packetsframes.json")
 
     result = parse_api(raw)
 
@@ -37,3 +37,18 @@ def test_parse_api_real_fixture(load_fixture):
 
     q2 = task["questions"][1]
     assert q2["answer"] == "Frame"
+
+
+@pytest.mark.integration
+def test_parse_api_multiple_tasks(load_fixture):
+    raw = load_fixture("parser/room_multi_task.json")
+
+    result = parse_api(raw)
+
+    assert len(result["tasks"]) == 2
+
+    assert result["tasks"][0]["title"] == "Task One"
+    assert result["tasks"][1]["title"] == "Task Two"
+
+    assert result["tasks"][0]["questions"][0]["answer"] == "Answer A"
+    assert result["tasks"][1]["questions"][0]["answer"] == "Answer B"

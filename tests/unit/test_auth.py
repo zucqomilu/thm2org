@@ -212,9 +212,9 @@ def test_room_data_invalid_when_submission_not_string():
     assert is_valid_room_data(data) is False
 
 
+@pytest.mark.unit
 @patch("builtins.input", return_value="")
 @patch("thm2org.auth.sync_playwright")
-@pytest.mark.unit
 def test_save_login_state(mock_playwright, _):
     mock_page = MagicMock()
     mock_context = MagicMock()

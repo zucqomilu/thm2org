@@ -1,0 +1,32 @@
+{
+    "room_name": "Test Room",
+    "details": {},
+    "tasks": {
+        "data": [
+            {
+                "title": "Task One",
+                "description": "<p>First task</p>",
+                "questions": [
+                    {
+                        "question": "Question A",
+                        "progress": {
+                            "submission": "Answer A"
+                        }
+                    }
+                ]
+            },
+            {
+                "title": "Task Two",
+                "description": "<p>Second task</p>",
+                "questions": [
+                    {
+                        "question": "Question B",
+                        "progress": {
+                            "submission": "Answer B"
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+}

@@ -57,13 +57,16 @@ def run(
 @app.command(help="Log in to TryHackMe and store session locally.")
 def login():
     logger.info("Starting login flow")
+
+    try:
+        save_login_state()
+        typer.echo("Session refreshed")
+        logger.info("Session refreshed")
+
+    except Exception as e:
+        typer.echo(f"Error: {e}")
+        raise typer.Exit(code=1)
     
-    save_login_state()
-
-    logger.info("Session refreshed")
-
-    typer.echo("Session refreshed")
-
 
 if __name__ == "__main__": # pragma: no cover
     app()

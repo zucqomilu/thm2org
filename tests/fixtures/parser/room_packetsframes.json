@@ -1,0 +1,30 @@
+{
+    "room_name": "Packets Frames",
+    "status": "success",
+    "tasks": {
+        "data": [
+            {
+                "title": "What are Packets and Frames",
+                "description": "<p>Packets and frames explanation</p>",
+                "questions": [
+                    {
+                        "question": "What is the name for a piece of data when it does have IP addressing information?",
+                        "hint": "Packet/Frame",
+                        "progress": {
+                            "submission": "Packet",
+                            "correct": true
+                        }
+                    },
+                    {
+                        "question": "What is the name for a piece of data when it does not have IP addressing information?",
+                        "hint": "Packet/Frame",
+                        "progress": {
+                            "submission": "Frame",
+                            "correct": true
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+}

@@ -47,7 +47,7 @@ def test_write_output_returns_path(tmp_path):
 
     result = write_output(file_path, "content")
 
-    assert result == str(file_path)
+    assert result == file_path
 
 
 @pytest.mark.unit
