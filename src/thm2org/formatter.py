@@ -61,10 +61,10 @@ def format_output(room: RoomDict) -> str:
 
     logger.info("Formatting %d tasks", len(room.get("tasks", [])))
 
-    for task in room.get("tasks", []):
+    for i, task in enumerate(room.get("tasks", []), start=1):
         logger.info("Formatting task: %s", task.get("title", ""))
 
-        lines.append(f"* Task: {task.get('title', '')}")
+        lines.append(f"* Task {i}: {task.get('title', '')}")
 
         desc = task.get("description", "")
         if desc:
