@@ -44,7 +44,7 @@ def test_formatter_includes_task_title():
 
     result = format_output(data)
 
-    assert "* Task: Task 1" in result
+    assert "* Task 1: Task 1" in result
     assert "Desc" in result
 
 
@@ -159,7 +159,7 @@ def test_formatter_spacing():
 
     result = format_output(data)
 
-    assert "\n\n* Task: Task 1" in result
+    assert "\n\n* Task 1: Task 1" in result
 
 
 @pytest.mark.unit

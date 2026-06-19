@@ -239,6 +239,7 @@ def test_extract_room_passes_headless_flag(mock_collect):
 
     mock_collect.assert_called_once_with(
         "https://tryhackme.com/room/test",
+        False,
         False
     )
 

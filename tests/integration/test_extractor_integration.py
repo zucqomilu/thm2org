@@ -59,8 +59,8 @@ def test_fetch_room_data_success(load_fixture, monkeypatch):
         },
     ]
 
-    def mock_collect_responses(url, headless):
-        _ = url, headless
+    def mock_collect_responses(url, headless, save_fixtures):
+        _ = url, headless, save_fixtures
         return responses
 
     monkeypatch.setattr(
@@ -71,6 +71,7 @@ def test_fetch_room_data_success(load_fixture, monkeypatch):
     result = fetch_room_data(
         "https://tryhackme.com/room/test",
         headless=True,
+        save_fixtures=False
     )
 
     assert result["room_name"] == "Packets & Frames"
@@ -80,8 +81,8 @@ def test_fetch_room_data_success(load_fixture, monkeypatch):
 
 @pytest.mark.integration
 def test_fetch_room_data_session_expired(monkeypatch):
-    def mock_collect_responses(url, headless):
-        _ = url, headless
+    def mock_collect_responses(url, headless, save_fixtures):
+        _ = url, headless, save_fixtures
         return []
 
     monkeypatch.setattr(
@@ -93,6 +94,7 @@ def test_fetch_room_data_session_expired(monkeypatch):
         fetch_room_data(
             "https://tryhackme.com/room/test",
             headless=True,
+            save_fixtures=False
         )
 
 
@@ -106,8 +108,8 @@ def test_extract_room_invalid_url():
 def test_extract_room_calls_fetch(monkeypatch):
     expected = {"room_name": "test"}
 
-    def mock_fetch_room_data(url, headless):
-        _ = url, headless
+    def mock_fetch_room_data(url, headless, save_fixtures):
+        _ = url, headless, save_fixtures
         return expected
 
     monkeypatch.setattr(
@@ -118,6 +120,7 @@ def test_extract_room_calls_fetch(monkeypatch):
     result = extract_room(
         "https://tryhackme.com/room/test",
         headless=True,
+        save_fixtures=False
     )
 
     assert result == expected
@@ -165,8 +168,8 @@ def test_fetch_room_data_without_details(load_fixture, monkeypatch):
         }
     ]
 
-    def mock_fetch_room_data(url, headless):
-        _ = url, headless
+    def mock_fetch_room_data(url, headless, save_fixtures):
+        _ = url, headless, save_fixtures
         return responses
 
     monkeypatch.setattr(
@@ -177,6 +180,7 @@ def test_fetch_room_data_without_details(load_fixture, monkeypatch):
     result = fetch_room_data(
         "https://tryhackme.com/room/test",
         headless=True,
+        save_fixtures=False
     )
 
     assert result["room_name"] == ""
