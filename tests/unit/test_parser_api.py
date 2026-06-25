@@ -464,7 +464,7 @@ def test_parse_api_task_contract():
     result = parse_api(raw)
     task = result["tasks"][0]
 
-    assert set(task.keys()) == {"title", "description", "questions"}
+    assert set(task.keys()) == {"title", "description", "questions", "images"}
     assert isinstance(task["title"], str)
     assert isinstance(task["description"], str)
     assert isinstance(task["questions"], list)
@@ -708,6 +708,7 @@ def test_parse_api_logs_completion(mock_logger):
     )
 
 
+@pytest.mark.unit
 @patch("thm2org.parser.logger")
 def test_parse_api_logs_invalid_room_name(mock_logger):
     raw = {
@@ -725,6 +726,7 @@ def test_parse_api_logs_invalid_room_name(mock_logger):
     )
 
 
+@pytest.mark.unit
 @patch("thm2org.parser.logger")
 def test_parse_api_logs_invalid_tasks_data(mock_logger):
     raw = {
@@ -742,3 +744,33 @@ def test_parse_api_logs_invalid_tasks_data(mock_logger):
     mock_logger.warning.assert_any_call(
         "Data list missing or invalid",
     )
+
+
+@pytest.mark.unit
+def test_parse_task_image_urls():
+    raw = {
+        "room_name": "Test Room",
+        "tasks": {
+            "data": [
+                {
+                    "title": "Task One",
+                    "description": """
+                    <p>Hello</p>
+                    <img src="https://example.com/image1.png">
+                    <img src="https://example.com/image2.jpg">
+                    """,
+                    "questions": [],
+                }
+            ]
+        },
+        "details": {},
+    }
+
+    result = parse_api(raw)
+
+    task = result["tasks"][0]
+
+    assert task["images"] == [
+        "https://example.com/image1.png",
+        "https://example.com/image2.jpg",
+    ]

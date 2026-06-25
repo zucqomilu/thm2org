@@ -5,7 +5,7 @@ from thm2org.parser import parse_api
 from thm2org.utils import dump_json
 from thm2org.formatter import format_output
 from thm2org.output import generate_filename, write_output
-from thm2org.media import process_room_images
+from thm2org.media import process_room_images, download_task_images
 
 
 logger = logging.getLogger(__name__)
@@ -59,6 +59,11 @@ def process_room(url: str, output: str, headless: bool, debug: bool = False):
 
     parsed["icon"] = "assets/icon.png"
     parsed["hero_image"] = "assets/hero.png"
+
+    tasks_dir = assets_dir / "tasks"
+    logger.info("Downloading task images into %s", tasks_dir)
+
+    download_task_images(parsed, tasks_dir)
 
     result = format_output(parsed)
 

@@ -162,7 +162,7 @@ def fetch_room_data(url: str, headless: bool, save_fixtures: bool = False) -> di
     }
 
 
-def extract_room(url: str, headless: bool, save_fixtures: bool = False) -> dict:
+def extract_room(url: str, headless: bool, save_fixtures: bool = True) -> dict:
     if not is_valid_url(url):
         logger.error("Invalid room URL: %s", url)
         raise ValueError("Invalid URL")

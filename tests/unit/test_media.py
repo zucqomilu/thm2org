@@ -1,6 +1,6 @@
 import pytest
 import requests
-from thm2org.media import download_and_process_image, process_room_images
+from thm2org.media import download_and_process_image, process_room_images, download_task_images, download_file
 from unittest.mock import patch, MagicMock
 from thm2org.types import RoomDict
 
@@ -287,3 +287,119 @@ def test_download_image_logs_network_failure(mock_get, mock_logger, tmp_path):
     assert result == ""
 
     mock_logger.exception.assert_called_once()
+
+
+@pytest.mark.unit
+def test_download_task_images(tmp_path, monkeypatch):
+    parsed = {
+        "tasks": [
+            {
+                "title": "Task One",
+                "images": [
+                    "https://example.com/image1.png"
+                ]
+            }
+        ]
+    }
+
+    called = []
+
+    def mock_download(url, path):
+        called.append((url, path))
+
+    monkeypatch.setattr(
+        "thm2org.media.download_file",
+        mock_download,
+    )
+
+    download_task_images(
+        parsed,
+        tmp_path,
+    )
+
+    assert len(called) == 1
+
+
+@pytest.mark.unit
+def test_download_file_writes_content(tmp_path, monkeypatch):
+    output = tmp_path / "image.png"
+
+    class MockResponse:
+        content = b"fake image"
+
+        def raise_for_status(self):
+            pass
+
+    def mock_get(url, timeout):
+        _ = url, timeout
+        return MockResponse()
+
+    monkeypatch.setattr(
+        "thm2org.media.requests.get",
+        mock_get,
+    )
+
+    download_file(
+        "https://example.com/image.png",
+        output,
+    )
+
+    assert output.exists()
+    assert output.read_bytes() == b"fake image"
+
+
+@pytest.mark.unit
+def test_download_file_handles_request_error(tmp_path, monkeypatch):
+    def mock_get(url, timeout):
+        _ = url, timeout
+        raise requests.ConnectionError("network error")
+
+    monkeypatch.setattr(
+        "thm2org.media.requests.get",
+        mock_get,
+    )
+
+    output = tmp_path / "image.png"
+
+    download_file(
+        "https://example.com/image.png",
+        output,
+    )
+
+    assert not output.exists()
+
+
+@pytest.mark.unit
+def test_download_file_handles_os_error(tmp_path, monkeypatch):
+    class MockResponse:
+        content = b"fake image"
+
+        def raise_for_status(self):
+            pass
+
+    def mock_get(url, timeout):
+        _ = url, timeout
+        return MockResponse()
+
+    def mock_write_bytes(self, content):
+        _ = self, content
+        raise OSError("disk full")
+
+    monkeypatch.setattr(
+        "thm2org.media.requests.get",
+        mock_get,
+    )
+
+    monkeypatch.setattr(
+        "pathlib.Path.write_bytes",
+        mock_write_bytes,
+    )
+
+    output = tmp_path / "image.png"
+
+    download_file(
+        "https://example.com/image.png",
+        output,
+    )
+
+    assert not output.exists()

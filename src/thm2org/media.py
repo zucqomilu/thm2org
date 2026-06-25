@@ -10,6 +10,53 @@ from thm2org.types import RoomDict
 logger = logging.getLogger(__name__)
 
 
+def download_file(url: str, path: Path):
+    if not url:
+        logger.warning("Empty image URL")
+        return
+
+    if url.startswith("/"):
+        url = f"https://tryhackme.com{url}"
+
+    try:
+        logger.info("Downloading image from %s", url)
+
+        response = requests.get(url, timeout=30)
+        response.raise_for_status()
+
+    except requests.RequestException as e:
+        logger.exception("Download failed: %s", e)
+        return
+
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(response.content)
+
+        logger.info("Saved image to %s", path)
+
+    except OSError as e:
+        logger.exception("Failed writing file: %s", e)
+
+
+def download_task_images(parsed: RoomDict, output_dir: Path):
+    for task_index, task in enumerate(parsed["tasks"], start=1):
+
+        local_images = []
+
+        for image_index, url in enumerate(task.get("images", []), start=1):
+            relative_path = (
+                f"assets/tasks/task{task_index}_img{image_index}.png"
+            )
+
+            absolute_path = output_dir / f"task{task_index}_img{image_index}.png"
+
+            download_file(url, absolute_path)
+
+            local_images.append(relative_path)
+
+        task["local_images"] = local_images
+
+
 def download_and_process_image(
     url: str,
     output_path: Path,

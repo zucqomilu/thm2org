@@ -39,6 +39,22 @@ def strip_html(text: str | None) -> str:
     return text.strip()
 
 
+def extract_image_urls(html: str | None) -> list[str]:
+    if not html:
+        return []
+
+    urls = re.findall(
+        r'<img[^>]+src=["\']([^"\']+)["\']',
+        html,
+        re.IGNORECASE
+    )
+
+    return [
+        url for url in urls
+        if url.startswith("http://") or url.startswith("https://")
+    ]
+
+
 def parse_api(raw: dict) -> RoomDict:
     logger.info("Parsing API response")
     
@@ -116,10 +132,15 @@ def parse_api(raw: dict) -> RoomDict:
         if not isinstance(title, str):
             title = ""
 
+        description_html = task.get("description", "")
+
+        images = extract_image_urls(description_html)
+
         tasks.append({
             "title": title,
             "description": strip_html(task.get("description", "")),
-            "questions": questions
+            "questions": questions,
+            "images": images,
         })
 
         logger.info("Parsed task: %s", title)

@@ -30,7 +30,8 @@ def test_formatter_includes_task_title():
             {
                 "title": "Task 1",
                 "description": "Desc",
-                "questions": []
+                "questions": [],
+                "images": []
             }
         ],
         "path": None,
@@ -56,7 +57,8 @@ def test_formatter_includes_description():
             {
                 "title": "Task 1",
                 "description": "Learn things",
-                "questions": []
+                "questions": [],
+                "images": []
             }
         ],
         "path": None,
@@ -87,7 +89,8 @@ def test_formatter_includes_questions():
                         "hint": "",
                         "answer": ""
                      }
-                ]
+                ],
+                "images": []
             }
         ],
         "path": None,
@@ -119,7 +122,8 @@ def test_formatter_includes_answer_and_notes():
                         "hint": "",
                         "answer": ""
                      }
-                ]
+                ],
+                "images": []
             }
         ],
         "path": None,
@@ -145,7 +149,8 @@ def test_formatter_spacing():
             {
                 "title": "Task 1",
                 "description": "Desc",
-                "questions": []
+                "questions": [],
+                "images": []
             }
         ],
         "path": None,
@@ -191,8 +196,8 @@ def test_format_output_logs_task_count(mock_logger):
     room: RoomDict = {
         "room_name": "Test",
         "tasks": [
-            {"title": "Task 1", "description": "Desc", "questions": []},
-            {"title": "Task 2", "description": "Desc", "questions": []},
+            {"title": "Task 1", "description": "Desc", "questions": [], "images": []},
+            {"title": "Task 2", "description": "Desc", "questions": [], "images": []},
         ],
         "path": None,
         "topic": None,
@@ -220,7 +225,8 @@ def test_format_output_logs_task_title(mock_logger):
             {
                 "title": "Enumeration",
                 "description": "Desc",
-                "questions": []
+                "questions": [],
+                "images": []
             }
         ],
         "path": None,
@@ -252,7 +258,8 @@ def test_format_output_logs_question_count(mock_logger):
                 "questions": [
                     {"question": "Q1", "answer": "ans", "hint": "hint"},
                     {"question": "Q2", "answer": "ans", "hint": "hint"}
-                ]
+                ],
+                "images": []
             }
         ],
         "path": None,
@@ -293,3 +300,37 @@ def test_format_output_logs_completion(mock_logger):
         "Finished formatting room: %s",
         "Test Room"
     )
+
+
+@pytest.mark.unit
+def test_format_output_includes_task_images():
+    parsed: RoomDict = {
+        "room_name": "Test Room",
+        "tasks": [
+            {
+                "title": "Task One",
+                "description": "Task description",
+                "questions": [],
+                "images": [
+                    "https://example.com/image1.png",
+                    "https://example.com/image2.png",
+                ],
+                "local_images": [
+                    "assets/tasks/task1_img1.png",
+                    "assets/tasks/task1_img2.png",
+                ]
+            }
+        ],
+        "path": None,
+        "topic": None,
+        "difficulty": None,
+        "summary": "",
+        "code": "",
+        "hero_image": "",
+        "icon": "",
+    }
+
+    result = format_output(parsed)
+
+    assert "[[file:assets/tasks/task1_img1.png]]" in result
+    assert "[[file:assets/tasks/task1_img2.png]]" in result

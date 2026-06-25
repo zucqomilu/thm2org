@@ -11,6 +11,8 @@ class TaskDict(TypedDict):
     title: str
     description: str
     questions: List[QuestionDict]
+    images: list[str]
+    local_images: list[str]
 
 
 class RoomDict(TypedDict):

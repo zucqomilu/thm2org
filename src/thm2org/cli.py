@@ -46,8 +46,6 @@ def run(
         logger.exception("Unexpected application error")
         typer.echo(f"Error: {e}")
         raise typer.Exit(code=1)
-
-    logger.exception("Unexpected application error")
     
     typer.echo(f"URL: {url}")
     typer.echo(f"Output: {output}")
