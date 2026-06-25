@@ -1,0 +1,105 @@
+{
+  "status": "success",
+  "data": {
+    "code": "windowsclibasics",
+    "_id": "69412ddb5cef0a01ebe0d967",
+    "events": {
+      "tickets": false
+    },
+    "creators": [
+      {
+        "username": "tryhackme",
+        "avatar": "https://tryhackme-images.s3.amazonaws.com/user-avatars/af7feb2c43a2c7d5f111b98ccbd15048.png"
+      },
+      {
+        "username": "Dex01",
+        "avatar": "https://tryhackme-images.s3.amazonaws.com/user-avatars/115efc44f6c0948da02bb8378f447637.png"
+      }
+    ],
+    "title": "Windows CLI Basics",
+    "description": "Explore what Windows CLI is, how to navigate, and interact with the system using Windows CLI.",
+    "imageURL": "https://tryhackme-images.s3.eu-west-1.amazonaws.com/room-icons/1773400260703-Room_Image-7.png",
+    "breadcrumbs": {},
+    "created": "2025-12-16T10:00:59.028Z",
+    "published": "2026-02-10T16:00:05.463Z",
+    "users": 43700,
+    "type": "walkthrough",
+    "public": true,
+    "cloneable": false,
+    "oneTimeFee": 0,
+    "difficulty": "easy",
+    "freeToUse": false,
+    "businessOnly": false,
+    "sponsor": {
+      "enabled": false,
+      "name": "",
+      "file": ""
+    },
+    "tags": [],
+    "ipType": "private",
+    "simpleRoom": true,
+    "writeups": [],
+    "headerImage": "https://tryhackme-images.s3.eu-west-1.amazonaws.com/room-icons/5e8dd9a4a45e18443162feab-1770377106651",
+    "locked": false,
+    "lockedMessage": "",
+    "privateMessage": "",
+    "comingSoon": false,
+    "views": 0,
+    "scoreType": 1,
+    "videos": [],
+    "network": {
+      "active": false,
+      "creatorDetails": []
+    },
+    "paidAccess": {
+      "streak": {
+        "enabled": false
+      },
+      "active": false,
+      "costs": [],
+      "daysLeft": 0
+    },
+    "certificate": false,
+    "options": {
+      "remAttackBoxBtn": true,
+      "isResetProgressEnabled": true,
+      "useVirtualEnvironment": true,
+      "disableAnswerPlaceholder": false
+    },
+    "timeToComplete": 60,
+    "categories": [],
+    "cloud": {
+      "requiresSubscription": false,
+      "enabled": false,
+      "_id": "695a7ad411f0c0cb97dd0a55"
+    },
+    "collaborator": [],
+    "tutor": {
+      "isVisible": true,
+      "isPostRoomCompletionFeedbackEnabled": true
+    },
+    "roomCreatorType": "tryhackme",
+    "creatorCompanyId": "6454fe2203b43d035d8eb0bd",
+    "cloned": false,
+    "teamSettings": {
+      "enabled": false,
+      "lockChanges": false,
+      "limitTeamSize": false,
+      "maximumTeamSize": 0,
+      "studentsOnly": false
+    },
+    "faqs": [],
+    "publicEventRoom": false,
+    "publicEventRoomEndDate": null,
+    "hasVmTasks": true,
+    "userCompleted": true,
+    "joined": true,
+    "saved": false,
+    "shouldSeeRoomNpsForm": true,
+    "autoAnswerQuestions": false,
+    "isAskEchoEnabled": true,
+    "isEchoQuestionNudgeEnabled": false,
+    "nextSocSimScenarios": [],
+    "nextThreatHuntingScenarios": []
+  }
+}
