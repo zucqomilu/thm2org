@@ -31,7 +31,8 @@ def test_formatter_includes_task_title():
                 "title": "Task 1",
                 "description": "Desc",
                 "questions": [],
-                "images": []
+                "images": [],
+                "local_images": []
             }
         ],
         "path": None,
@@ -58,7 +59,8 @@ def test_formatter_includes_description():
                 "title": "Task 1",
                 "description": "Learn things",
                 "questions": [],
-                "images": []
+                "images": [],
+                "local_images": []
             }
         ],
         "path": None,
@@ -90,7 +92,8 @@ def test_formatter_includes_questions():
                         "answer": ""
                      }
                 ],
-                "images": []
+                "images": [],
+                "local_images": []
             }
         ],
         "path": None,
@@ -123,7 +126,8 @@ def test_formatter_includes_answer_and_notes():
                         "answer": ""
                      }
                 ],
-                "images": []
+                "images": [],
+                "local_images": []
             }
         ],
         "path": None,
@@ -150,7 +154,8 @@ def test_formatter_spacing():
                 "title": "Task 1",
                 "description": "Desc",
                 "questions": [],
-                "images": []
+                "images": [],
+                "local_images": []
             }
         ],
         "path": None,
@@ -196,8 +201,8 @@ def test_format_output_logs_task_count(mock_logger):
     room: RoomDict = {
         "room_name": "Test",
         "tasks": [
-            {"title": "Task 1", "description": "Desc", "questions": [], "images": []},
-            {"title": "Task 2", "description": "Desc", "questions": [], "images": []},
+            {"title": "Task 1", "description": "Desc", "questions": [], "images": [], "local_images": []},
+            {"title": "Task 2", "description": "Desc", "questions": [], "images": [], "local_images": []},
         ],
         "path": None,
         "topic": None,
@@ -226,7 +231,8 @@ def test_format_output_logs_task_title(mock_logger):
                 "title": "Enumeration",
                 "description": "Desc",
                 "questions": [],
-                "images": []
+                "images": [],
+                "local_images": []
             }
         ],
         "path": None,
@@ -259,7 +265,8 @@ def test_format_output_logs_question_count(mock_logger):
                     {"question": "Q1", "answer": "ans", "hint": "hint"},
                     {"question": "Q2", "answer": "ans", "hint": "hint"}
                 ],
-                "images": []
+                "images": [],
+                "local_images": []
             }
         ],
         "path": None,

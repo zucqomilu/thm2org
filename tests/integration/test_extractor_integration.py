@@ -59,8 +59,8 @@ def test_fetch_room_data_success(load_fixture, monkeypatch):
         },
     ]
 
-    def mock_collect_responses(url, headless, save_fixtures):
-        _ = url, headless, save_fixtures
+    def mock_collect_responses(url, headless):
+        _ = url, headless
         return responses
 
     monkeypatch.setattr(
@@ -70,8 +70,7 @@ def test_fetch_room_data_success(load_fixture, monkeypatch):
 
     result = fetch_room_data(
         "https://tryhackme.com/room/test",
-        headless=True,
-        save_fixtures=False
+        headless=True
     )
 
     assert result["room_name"] == "Packets & Frames"
@@ -81,8 +80,8 @@ def test_fetch_room_data_success(load_fixture, monkeypatch):
 
 @pytest.mark.integration
 def test_fetch_room_data_session_expired(monkeypatch):
-    def mock_collect_responses(url, headless, save_fixtures):
-        _ = url, headless, save_fixtures
+    def mock_collect_responses(url, headless):
+        _ = url, headless
         return []
 
     monkeypatch.setattr(
@@ -93,8 +92,7 @@ def test_fetch_room_data_session_expired(monkeypatch):
     with pytest.raises(RuntimeError, match="Session expired"):
         fetch_room_data(
             "https://tryhackme.com/room/test",
-            headless=True,
-            save_fixtures=False
+            headless=True
         )
 
 
@@ -168,8 +166,8 @@ def test_fetch_room_data_without_details(load_fixture, monkeypatch):
         }
     ]
 
-    def mock_fetch_room_data(url, headless, save_fixtures):
-        _ = url, headless, save_fixtures
+    def mock_fetch_room_data(url, headless):
+        _ = url, headless
         return responses
 
     monkeypatch.setattr(
@@ -179,8 +177,7 @@ def test_fetch_room_data_without_details(load_fixture, monkeypatch):
 
     result = fetch_room_data(
         "https://tryhackme.com/room/test",
-        headless=True,
-        save_fixtures=False
+        headless=True
     )
 
     assert result["room_name"] == ""

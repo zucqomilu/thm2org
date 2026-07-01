@@ -291,15 +291,26 @@ def test_download_image_logs_network_failure(mock_get, mock_logger, tmp_path):
 
 @pytest.mark.unit
 def test_download_task_images(tmp_path, monkeypatch):
-    parsed = {
+    parsed: RoomDict = {
+        "room_name": "Test Room",
         "tasks": [
             {
                 "title": "Task One",
+                "description": "Desc",
+                "questions": [],
                 "images": [
                     "https://example.com/image1.png"
-                ]
+                ],
+                "local_images": []
             }
-        ]
+        ],
+        "path": None,
+        "topic": None,
+        "difficulty": None,
+        "summary": "",
+        "code": "",
+        "hero_image": "",
+        "icon": ""
     }
 
     called = []
@@ -403,3 +414,59 @@ def test_download_file_handles_os_error(tmp_path, monkeypatch):
     )
 
     assert not output.exists()
+
+
+@patch("thm2org.media.logger")
+@pytest.mark.unit
+def test_download_file_returns_on_empty_url(mock_logger, tmp_path, monkeypatch):
+    called = False
+
+    def mock_get(args, kwargs):
+        _ = args, kwargs
+        nonlocal called
+        called = True
+
+    monkeypatch.setattr(
+        "thm2org.media.requests.get",
+        mock_get,
+    )
+
+    output = tmp_path / "image.png"
+
+    download_file("", output)
+
+    assert called is False
+    assert not output.exists()
+
+    mock_logger.warning.assert_called_once_with(
+        "Empty image URL"
+    )
+
+
+@pytest.mark.unit
+def test_download_file_expands_relative_url(tmp_path, monkeypatch):
+    captured = {}
+
+    class MockResponse:
+        content = b"test"
+
+        def raise_for_status(self):
+            pass
+
+    def mock_get(url, timeout):
+        _ = timeout
+        captured["url"] = url
+        return MockResponse()
+
+    monkeypatch.setattr(
+        "thm2org.media.requests.get",
+        mock_get,
+    )
+
+    output = tmp_path / "image.png"
+
+    download_file("/static/image.png", output)
+
+    assert captured["url"] == (
+        "https://tryhackme.com/static/image.png"
+    )

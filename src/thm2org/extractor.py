@@ -10,17 +10,25 @@ from thm2org.utils import apply_stealth
 logger = logging.getLogger(__name__)
 
 
-def dump_response_fixture(data: dict, filename: str):
+def dump_room_fixture(raw: dict):
+    room_name = raw.get("room_name", "unknown-room")
+
+    slug = (
+        room_name.lower()
+        .replace(" ", "_")
+        .replace("&", "and")
+    )
+
     fixtures_dir = Path("tests/fixtures/api")
     fixtures_dir.mkdir(parents=True, exist_ok=True)
 
-    path = fixtures_dir / filename
+    path = fixtures_dir / f"{slug}_raw.json"
 
     with path.open("w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2)
+        json.dump(raw, f, indent=2)
 
 
-def collect_responses(url: str, headless: bool, save_fixtures: bool = False) -> list:
+def collect_responses(url: str, headless: bool) -> list:
     storage_path = "storage_state.json"
     responses = []
 
@@ -53,13 +61,6 @@ def collect_responses(url: str, headless: bool, save_fixtures: bool = False) -> 
                         "status": response.status,
                         "data": data
                     })
-
-                    if save_fixtures:
-                        if "api/v2/rooms/details" in response.url:
-                            dump_response_fixture(data, "room_details_raw.json")
-
-                        if "api/v2/rooms/tasks" in response.url:
-                            dump_response_fixture(data, "room_tasks_raw.json")
 
                     logger.info("Captured API response: %s", response.url)
 
@@ -144,7 +145,7 @@ def extract_room_tasks(responses: list) -> dict:
 def fetch_room_data(url: str, headless: bool, save_fixtures: bool = False) -> dict:
     logger.info("Fetching room data")
 
-    responses = collect_responses(url, headless, save_fixtures)
+    responses = collect_responses(url, headless)
     
     if not is_session_valid(responses):
         logger.error("TryHackMe session expired")
@@ -155,14 +156,20 @@ def fetch_room_data(url: str, headless: bool, save_fixtures: bool = False) -> di
 
     logger.info("Room extraction complete")
 
-    return {
+    raw = {
         "room_name": details.get("room_name", ""),
         "tasks": tasks,
-        "details": details
+        "details": details,
     }
 
+    if save_fixtures:
+        logger.info("save_fixtures=True")
+        dump_room_fixture(raw)
 
-def extract_room(url: str, headless: bool, save_fixtures: bool = True) -> dict:
+    return raw
+
+
+def extract_room(url: str, headless: bool, save_fixtures: bool = False) -> dict:
     if not is_valid_url(url):
         logger.error("Invalid room URL: %s", url)
         raise ValueError("Invalid URL")

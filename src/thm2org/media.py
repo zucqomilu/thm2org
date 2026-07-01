@@ -40,7 +40,6 @@ def download_file(url: str, path: Path):
 
 def download_task_images(parsed: RoomDict, output_dir: Path):
     for task_index, task in enumerate(parsed["tasks"], start=1):
-
         local_images = []
 
         for image_index, url in enumerate(task.get("images", []), start=1):

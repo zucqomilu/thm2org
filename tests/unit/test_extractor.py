@@ -1,14 +1,26 @@
 import pytest
-from thm2org.extractor import extract_room, fetch_room_data, extract_room_tasks, extract_room_details
+from thm2org.extractor import extract_room, fetch_room_data, extract_room_tasks, extract_room_details, dump_room_fixture
 from thm2org.auth import is_valid_room_data, is_valid_url
 from unittest.mock import patch, MagicMock
 from thm2org.extractor import collect_responses
 
 
 @pytest.fixture
+def sample_room():
+    return {
+        "room_name": "Windows CLI Basics",
+        "tasks": []
+    }
+
+
+@pytest.fixture
 def mock_collect():
     with patch("thm2org.extractor.collect_responses") as mock:
         yield mock
+
+
+def fixture_path(tmp_path, filename):
+    return tmp_path / "tests" / "fixtures" / "api" / filename
 
 
 def make_response(data, status=200, url="https://tryhackme.com/api/v2/rooms/tasks"):
@@ -239,7 +251,6 @@ def test_extract_room_passes_headless_flag(mock_collect):
 
     mock_collect.assert_called_once_with(
         "https://tryhackme.com/room/test",
-        False,
         False
     )
 
@@ -675,3 +686,87 @@ def test_extract_room_logs_invalid_url(mock_logger):
         "Invalid room URL: %s",
         "bad-url"
     )
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "raw, expected",
+    [
+        (
+            {"room_name": "Windows CLI Basics"},
+            "windows_cli_basics_raw.json",
+        ),
+        (
+            {"room_name": "Packets & Frames"},
+            "packets_and_frames_raw.json",
+        ),
+        (
+            {},
+            "unknown-room_raw.json",
+        ),
+    ],
+)
+def test_dump_room_fixture(tmp_path, monkeypatch, raw, expected):
+    monkeypatch.chdir(tmp_path)
+
+    dump_room_fixture(raw)
+
+    path = fixture_path(tmp_path, expected)
+
+    assert path.exists()
+
+
+@pytest.mark.unit
+def test_fetch_room_data_dumps_fixture_when_enabled(monkeypatch):
+    responses = [
+        {
+            "url": "https://tryhackme.com/api/v2/rooms/details",
+            "status": 200,
+            "data": {
+                "data": {
+                    "title": "Test Room"
+                }
+            }
+        },
+        {
+            "url": "https://tryhackme.com/api/v2/rooms/tasks",
+            "status": 200,
+            "data": {
+                "data": [
+                    {
+                        "title": "Task 1",
+                        "description": "Desc",
+                        "questions": []
+                    }
+                ]
+            }
+        }
+    ]
+
+    def mock_collect_responses(url, headless):
+        _ = url, headless
+        return responses
+
+    monkeypatch.setattr(
+        "thm2org.extractor.collect_responses",
+        mock_collect_responses
+    )
+
+    dumped = []
+
+    def mock_dump(raw):
+        dumped.append(raw)
+
+    monkeypatch.setattr(
+        "thm2org.extractor.dump_room_fixture",
+        mock_dump
+    )
+
+    result = fetch_room_data(
+        "https://tryhackme.com/room/test",
+        headless=True,
+        save_fixtures=True,
+    )
+
+    assert len(dumped) == 1
+    assert dumped[0] == result
