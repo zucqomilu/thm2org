@@ -10,32 +10,13 @@ from thm2org.types import RoomDict
 logger = logging.getLogger(__name__)
 
 
-def download_file(url: str, path: Path):
-    if not url:
-        logger.warning("Empty image URL")
-        return
+def convert_svg_to_png(svg_bytes: bytes) -> bytes:
+    png_bytes = cairosvg.svg2png(bytestring=svg_bytes)
 
-    if url.startswith("/"):
-        url = f"https://tryhackme.com{url}"
+    if png_bytes is None:
+        raise ValueError("SVG conversion failed")
 
-    try:
-        logger.info("Downloading image from %s", url)
-
-        response = requests.get(url, timeout=30)
-        response.raise_for_status()
-
-    except requests.RequestException as e:
-        logger.exception("Download failed: %s", e)
-        return
-
-    try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(response.content)
-
-        logger.info("Saved image to %s", path)
-
-    except OSError as e:
-        logger.exception("Failed writing file: %s", e)
+    return png_bytes
 
 
 def download_task_images(parsed: RoomDict, output_dir: Path):
@@ -43,15 +24,13 @@ def download_task_images(parsed: RoomDict, output_dir: Path):
         local_images = []
 
         for image_index, url in enumerate(task.get("images", []), start=1):
-            relative_path = (
-                f"assets/tasks/task{task_index}_img{image_index}.png"
-            )
-
+            relative_path = f"assets/tasks/task{task_index}_img{image_index}.png"
             absolute_path = output_dir / f"task{task_index}_img{image_index}.png"
 
-            download_file(url, absolute_path)
+            saved_path = download_and_process_image(url, absolute_path)
 
-            local_images.append(relative_path)
+            if saved_path:
+                local_images.append(relative_path)
 
         task["local_images"] = local_images
 
@@ -66,6 +45,9 @@ def download_and_process_image(
         logger.warning("No image URL provided")
         return ""
 
+    if url.startswith("/"):
+        url = f"https://tryhackme.com{url}"
+
     png_path = output_path.with_suffix(".png")
 
     if png_path.exists():
@@ -74,43 +56,66 @@ def download_and_process_image(
 
     try:
         logger.info("Downloading image: %s", url)
-        response = requests.get(url, timeout=10)
+        response = requests.get(url, timeout=30)
         response.raise_for_status()
 
     except requests.RequestException:
         logger.exception("Image download timed out: %s", url)
         return ""
 
-    content_type = response.headers.get("Content-Type", "")
+    content_type = response.headers.get("Content-Type", "").lower()
 
     # --- SVG handling ---
-    if "svg" in content_type or url.endswith(".svg"):
-        logger.info("Converting SVG to PNG: %s", url)
-        png_path = output_path.with_suffix(".png")
+    try:
+        png_path.parent.mkdir(parents=True, exist_ok=True)
 
-        cairosvg.svg2png(bytestring=response.content, write_to=str(png_path))
-        img = Image.open(png_path)
+        is_svg = (
+            "svg" in content_type
+            or url.lower().endswith(".svg")
+            or response.content.lstrip().startswith(b"<svg")
+        )
 
-    else:
-        img = Image.open(BytesIO(response.content))
-        png_path = output_path.with_suffix(".png")
+        if is_svg:
+            try:
+                logger.info("Converting SVG to PNG: %s", url)
+                png_bytes = convert_svg_to_png(response.content)
+                img = Image.open(BytesIO(png_bytes))
+            except Exception as e:
+                logger.exception("SVG conversion failed for %s: %s", url, e)
+                return ""
 
-    # --- Resize logic ---
-    if resize:
-        logger.debug("Resizing image %s to %s", url, resize)
-        img = img.resize(resize, Image.Resampling.LANCZOS)
+        else:
+            img = Image.open(BytesIO(response.content))
 
-    elif max_width:
-        logger.debug("Resizing image %s to max width %d", url, max_width)
-        w, h = img.size
-        if w > max_width:
-            ratio = max_width / w
-            img = img.resize((int(w * ratio), int(h * ratio)), Image.Resampling.LANCZOS)
+        img = img.convert("RGBA")
 
-    img.save(png_path)
-    logger.info("Saved image: %s", png_path)
+        # --- Resize logic ---
+        if resize:
+            img = img.resize(
+                resize,
+                Image.Resampling.LANCZOS
+            )
 
-    return str(png_path)
+        elif max_width:
+            w, h = img.size
+
+            if w > max_width:
+                ratio = max_width / w
+                new_size = (
+                    int(w * ratio),
+                    int(h * ratio),
+                )
+
+                img = img.resize(new_size, Image.Resampling.LANCZOS)
+
+        img.save(png_path, format="PNG")
+        logger.info("Saved image: %s", png_path)
+
+        return str(png_path)
+
+    except Exception as e:
+        logger.exception("Image processing failed: %s", e)
+        return ""
 
 
 def process_room_images(room: RoomDict, output_dir: Path) -> dict:

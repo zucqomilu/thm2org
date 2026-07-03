@@ -29,7 +29,7 @@ def format_output(room: RoomDict) -> str:
     
     lines.append(f"#+CAPTION: The official room banner for {room_name}. Image Credit: TryHackMe.")
     lines.append("#+ATTR_MARKDOWN: :alt ALT_TEXT_HERE")
-    lines.append(f"[[{hero_image}]]")
+    lines.append(f"[[./{hero_image}]]")
     lines.append("")
 
     lines.append("* Introduction")
@@ -54,6 +54,7 @@ def format_output(room: RoomDict) -> str:
 
     lines.append(f"- *Room Name:* {room_name}")
     lines.append(f"- *Path:* {path}")
+    lines.append("- *Module:* ")
     lines.append(f"- *Topic:* {topic}")
     lines.append(f"- *Difficulty:* {difficulty}")
     lines.append(f"- *Room Link:* [[{url}][TryHackMe - {room_name}]]")
@@ -107,7 +108,7 @@ def format_output(room: RoomDict) -> str:
     lines.append("")
     lines.append(f"#+CAPTION: {room_name}: Room Complete.")
     lines.append("#+ATTR_MARKDOWN: :alt ALT_TEXT_HERE")
-    lines.append(f"[[{icon}]]")
+    lines.append(f"[[./{icon}]]")
     lines.append("")
 
     logger.info("Finished formatting room: %s", room_name)

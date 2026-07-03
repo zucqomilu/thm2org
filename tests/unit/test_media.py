@@ -1,6 +1,6 @@
 import pytest
 import requests
-from thm2org.media import download_and_process_image, process_room_images, download_task_images, download_file
+from thm2org.media import download_and_process_image, process_room_images, download_task_images, convert_svg_to_png
 from unittest.mock import patch, MagicMock
 from thm2org.types import RoomDict
 
@@ -36,7 +36,10 @@ def test_download_image_png(mock_open, mock_get, tmp_path):
     mock_get.return_value = mock_response
 
     mock_img = MagicMock()
+    mock_converted = MagicMock()
+    
     mock_open.return_value = mock_img
+    mock_img.convert.return_value = mock_converted
 
     output = tmp_path / "img.png"
 
@@ -47,13 +50,13 @@ def test_download_image_png(mock_open, mock_get, tmp_path):
 
     mock_get.assert_called_once()
     mock_open.assert_called_once()
-    mock_img.save.assert_called_once()
+    mock_converted.save.assert_called_once()
 
     assert result.endswith(".png")
 
 
 @pytest.mark.unit
-@patch("thm2org.media.cairosvg.svg2png")
+@patch("thm2org.media.convert_svg_to_png")
 @patch("thm2org.media.Image.open")
 @patch("thm2org.media.requests.get")
 def test_download_image_svg(mock_get, mock_open, mock_svg, tmp_path):
@@ -63,9 +66,13 @@ def test_download_image_svg(mock_get, mock_open, mock_svg, tmp_path):
     mock_response.raise_for_status = MagicMock()
 
     mock_get.return_value = mock_response
+    mock_svg.return_value = b"fake-png-data"
 
     mock_img = MagicMock()
+    mock_converted = MagicMock()
+    
     mock_open.return_value = mock_img
+    mock_img.convert.return_value = mock_converted
 
     output = tmp_path / "img.svg"
 
@@ -75,8 +82,8 @@ def test_download_image_svg(mock_get, mock_open, mock_svg, tmp_path):
     )
 
     mock_svg.assert_called_once()
-    mock_open.assert_called()
-    mock_img.save.assert_called_once()
+    mock_open.assert_called_once()
+    mock_converted.save.assert_called_once()
 
     assert result.endswith(".png")
 
@@ -92,7 +99,12 @@ def test_resize_applied(mock_open, mock_get, tmp_path):
     mock_get.return_value = mock_response
 
     mock_img = MagicMock()
+    mock_converted = MagicMock()
+    mock_resized = MagicMock()
+    
     mock_open.return_value = mock_img
+    mock_img.convert.return_value = mock_converted
+    mock_converted.resize.return_value = mock_resized
 
     output = tmp_path / "img.png"
 
@@ -102,7 +114,8 @@ def test_resize_applied(mock_open, mock_get, tmp_path):
         resize=(100, 100),
     )
 
-    mock_img.resize.assert_called_once()
+    mock_converted.resize.assert_called_once()
+    mock_resized.save.assert_called_once()
 
 
 @pytest.mark.unit
@@ -116,8 +129,14 @@ def test_max_width_applied(mock_open, mock_get, tmp_path):
     mock_get.return_value = mock_response
 
     mock_img = MagicMock()
-    mock_img.size = (2000, 1000)
+    mock_converted = MagicMock()
+    mock_resized = MagicMock()
+
     mock_open.return_value = mock_img
+    mock_img.convert.return_value = mock_converted
+
+    mock_converted.size = (2000, 1000)
+    mock_converted.resize.return_value = mock_resized
 
     output = tmp_path / "img.png"
 
@@ -127,7 +146,8 @@ def test_max_width_applied(mock_open, mock_get, tmp_path):
         max_width=1000,
     )
 
-    mock_img.resize.assert_called_once()
+    mock_converted.resize.assert_called_once()
+    mock_resized.save.assert_called_once()
 
 
 @pytest.mark.unit
@@ -319,7 +339,7 @@ def test_download_task_images(tmp_path, monkeypatch):
         called.append((url, path))
 
     monkeypatch.setattr(
-        "thm2org.media.download_file",
+        "thm2org.media.download_and_process_image",
         mock_download,
     )
 
@@ -332,141 +352,133 @@ def test_download_task_images(tmp_path, monkeypatch):
 
 
 @pytest.mark.unit
-def test_download_file_writes_content(tmp_path, monkeypatch):
-    output = tmp_path / "image.png"
+@patch("thm2org.media.cairosvg.svg2png")
+def test_convert_svg_to_png_success(mock_svg):
+    mock_svg.return_value = b"png-bytes"
 
-    class MockResponse:
-        content = b"fake image"
+    result = convert_svg_to_png(b"<svg></svg>")
 
-        def raise_for_status(self):
-            pass
-
-    def mock_get(url, timeout):
-        _ = url, timeout
-        return MockResponse()
-
-    monkeypatch.setattr(
-        "thm2org.media.requests.get",
-        mock_get,
+    assert result == b"png-bytes"
+    mock_svg.assert_called_once_with(
+        bytestring=b"<svg></svg>"
     )
-
-    download_file(
-        "https://example.com/image.png",
-        output,
-    )
-
-    assert output.exists()
-    assert output.read_bytes() == b"fake image"
 
 
 @pytest.mark.unit
-def test_download_file_handles_request_error(tmp_path, monkeypatch):
-    def mock_get(url, timeout):
-        _ = url, timeout
-        raise requests.ConnectionError("network error")
+@patch("thm2org.media.cairosvg.svg2png")
+def test_convert_svg_to_png_failure(mock_svg):
+    mock_svg.return_value = None
 
-    monkeypatch.setattr(
-        "thm2org.media.requests.get",
-        mock_get,
-    )
-
-    output = tmp_path / "image.png"
-
-    download_file(
-        "https://example.com/image.png",
-        output,
-    )
-
-    assert not output.exists()
+    with pytest.raises(ValueError, match="SVG conversion failed"):
+        convert_svg_to_png(b"<svg></svg>")
 
 
 @pytest.mark.unit
-def test_download_file_handles_os_error(tmp_path, monkeypatch):
-    class MockResponse:
-        content = b"fake image"
+def test_download_task_images_appends_local_image(tmp_path, monkeypatch):
+    parsed: RoomDict = {
+        "room_name": "Test Room",
+        "tasks": [
+            {
+                "title": "Task 1",
+                "description": "Desc",
+                "questions": [],
+                "images": ["https://example.com/image.png"],
+                "local_images": [],
+            }
+        ],
+        "path": None,
+        "topic": None,
+        "difficulty": None,
+        "summary": "",
+        "code": "",
+        "hero_image": "",
+        "icon": "",
+    }
 
-        def raise_for_status(self):
-            pass
-
-    def mock_get(url, timeout):
-        _ = url, timeout
-        return MockResponse()
-
-    def mock_write_bytes(self, content):
-        _ = self, content
-        raise OSError("disk full")
+    def mock_download(url, path):
+        _ = url, path
+        return str(path)
 
     monkeypatch.setattr(
-        "thm2org.media.requests.get",
-        mock_get,
+        "thm2org.media.download_and_process_image",
+        mock_download,
     )
 
-    monkeypatch.setattr(
-        "pathlib.Path.write_bytes",
-        mock_write_bytes,
-    )
+    download_task_images(parsed, tmp_path)
+
+    assert parsed["tasks"][0]["local_images"] == [
+        "assets/tasks/task1_img1.png"
+    ]
+
+
+@pytest.mark.unit
+@patch("thm2org.media.Image.open")
+@patch("thm2org.media.requests.get")
+def test_download_and_process_image_expands_relative_url(mock_get, mock_open, tmp_path):
+    mock_response = MagicMock()
+    mock_response.content = b"fake-image-bytes"
+    mock_response.headers = {"Content-Type": "image/png"}
+    mock_response.raise_for_status = MagicMock()
+
+    mock_get.return_value = mock_response
+
+    mock_img = MagicMock()
+    mock_img.convert.return_value = mock_img
+    mock_open.return_value = mock_img
 
     output = tmp_path / "image.png"
 
-    download_file(
-        "https://example.com/image.png",
+    download_and_process_image(
+        "/room-content/image.png",
+        output
+    )
+
+    mock_get.assert_called_once_with(
+        "https://tryhackme.com/room-content/image.png",
+        timeout=30
+    )
+
+
+@pytest.mark.unit
+@patch("thm2org.media.convert_svg_to_png")
+@patch("thm2org.media.requests.get")
+def test_download_image_handles_svg_conversion_failure(mock_get, mock_convert, tmp_path):
+    mock_response = MagicMock()
+    mock_response.content = b"<svg></svg>"
+    mock_response.headers = {"Content-Type": "image/svg+xml"}
+    mock_response.raise_for_status = MagicMock()
+    mock_get.return_value = mock_response
+
+    mock_convert.side_effect = Exception("conversion failed")
+
+    output = tmp_path / "image.png"
+
+    result = download_and_process_image(
+        "https://example.com/image.svg",
         output,
     )
 
-    assert not output.exists()
+    assert result == ""
 
 
+@pytest.mark.unit
 @patch("thm2org.media.logger")
-@pytest.mark.unit
-def test_download_file_returns_on_empty_url(mock_logger, tmp_path, monkeypatch):
-    called = False
+@patch("thm2org.media.Image.open")
+@patch("thm2org.media.requests.get")
+def test_download_and_process_image_handles_processing_failure(mock_get, mock_open, mock_logger, tmp_path):
+    mock_response = MagicMock()
+    mock_response.content = b"fake-image-bytes"
+    mock_response.headers = {"Content-Type": "image/png"}
+    mock_response.raise_for_status = MagicMock()
+    mock_get.return_value = mock_response
 
-    def mock_get(args, kwargs):
-        _ = args, kwargs
-        nonlocal called
-        called = True
+    mock_open.side_effect = Exception("image decode failed")
 
-    monkeypatch.setattr(
-        "thm2org.media.requests.get",
-        mock_get,
+    result = download_and_process_image(
+        "https://example.com/test.png",
+        tmp_path / "test.png"
     )
 
-    output = tmp_path / "image.png"
+    assert result == ""
 
-    download_file("", output)
-
-    assert called is False
-    assert not output.exists()
-
-    mock_logger.warning.assert_called_once_with(
-        "Empty image URL"
-    )
-
-
-@pytest.mark.unit
-def test_download_file_expands_relative_url(tmp_path, monkeypatch):
-    captured = {}
-
-    class MockResponse:
-        content = b"test"
-
-        def raise_for_status(self):
-            pass
-
-    def mock_get(url, timeout):
-        _ = timeout
-        captured["url"] = url
-        return MockResponse()
-
-    monkeypatch.setattr(
-        "thm2org.media.requests.get",
-        mock_get,
-    )
-
-    output = tmp_path / "image.png"
-
-    download_file("/static/image.png", output)
-
-    assert captured["url"] == (
-        "https://tryhackme.com/static/image.png"
-    )
+    mock_logger.exception.assert_called_once()
