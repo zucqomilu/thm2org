@@ -3,7 +3,7 @@ import typer
 from urllib.parse import urlparse
 from thm2org.core import process_room
 from thm2org.auth import save_login_state
-
+from medium.medium_bot import publish
 
 logger = logging.getLogger(__name__)
 
@@ -64,7 +64,11 @@ def login():
     except Exception as e:
         typer.echo(f"Error: {e}")
         raise typer.Exit(code=1)
-    
+
+
+@app.command()
+def medium(markdown_file: str):
+    publish(markdown_file)
 
 if __name__ == "__main__": # pragma: no cover
     app()
