@@ -5,3 +5,5 @@ storage_state.json
 debug_raw.json
 htmlcov/
 .coverage
+medium_profile
+test.md
