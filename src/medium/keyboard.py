@@ -15,27 +15,14 @@ def press_enter():
     keyboard.press(Key.enter)
     keyboard.release(Key.enter)
 
+    
+def ctrl_v():
+    sleep(.1)
+    with keyboard.pressed(Key.ctrl):
+        keyboard.press("v")
+        keyboard.release("v")
 
-def press_down():
-    keyboard.press(Key.down)
-    keyboard.release(Key.down)
-
-
-def press_home():
-    keyboard.press(Key.home)
-    keyboard.release(Key.home)
-
-
-def press_delete():
-    keyboard.press(Key.delete)
-    keyboard.release(Key.delete)
-
-
-def delete_chars(count: int):
-    for _ in range(count):
-        press_delete()
-
-
+        
 def ctrl_alt(number: str):
     with keyboard.pressed(Key.ctrl):
         with keyboard.pressed(Key.alt):

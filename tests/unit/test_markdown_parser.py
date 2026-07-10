@@ -1,11 +1,16 @@
+import pytest
 from medium.constants import H1, H2, PARAGRAPH
-from medium.medium_parser import parse_markdown
+from medium.markdown_parser import parse_markdown
 
 
-def test_parse_markdown_headings():
+@pytest.mark.unit
+def test_parse_markdown():
     markdown = """# Title
+
 Paragraph
+
 ## Heading
+
 Another paragraph.
 """
 

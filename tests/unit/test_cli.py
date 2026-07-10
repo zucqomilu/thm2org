@@ -279,3 +279,11 @@ def test_login_logs_refresh(_, mock_logger):
         "Session refreshed"
     )
 
+
+@pytest.mark.unit
+@patch("thm2org.cli.publish")
+def test_medium_cli(mock_publish):
+    result = runner.invoke(app, ["medium", "article.md"])
+
+    assert result.exit_code == 0
+    mock_publish.assert_called_once_with("article.md")

@@ -3,7 +3,7 @@ import typer
 from urllib.parse import urlparse
 from thm2org.core import process_room
 from thm2org.auth import save_login_state
-from medium.medium_bot import publish
+from medium.publisher import publish
 
 logger = logging.getLogger(__name__)
 
