@@ -43,10 +43,11 @@ def test_insert_h2(mock_paste, mock_ctrl_alt, mock_press_enter):
 @patch("medium.publisher.press_enter")
 @patch("medium.publisher.ctrl_alt")
 @patch("medium.publisher.paste")
-def test_insert_paragraph(mock_paste, mock_ctrl_alt, mock_press_enter):
+def test_insert_block_paragraph(mock_paste, mock_ctrl_alt, mock_press_enter):
     block = {
         "type": PARAGRAPH,
         "content": "Paragraph",
+        "formats": [],
     }
 
     insert_block(block)
@@ -60,11 +61,7 @@ def test_insert_paragraph(mock_paste, mock_ctrl_alt, mock_press_enter):
 @patch("medium.publisher.insert_block")
 @patch("medium.publisher.wait_for_user")
 @patch("pathlib.Path.read_text")
-def test_publish(
-    mock_read_text,
-    mock_wait_for_user,
-    mock_insert_block,
-):
+def test_publish(mock_read_text, mock_wait_for_user, mock_insert_block):
     mock_read_text.return_value = """# Title
 
 Paragraph
@@ -81,7 +78,11 @@ Paragraph
     mock_insert_block.assert_has_calls(
         [
             call({"type": "h1", "content": "Title"}),
-            call({"type": "paragraph", "content": "Paragraph"}),
+            call({
+                "type": "paragraph",
+                "content": "Paragraph",
+                "formats": [],
+            }),
             call({"type": "h2", "content": "Heading"}),
         ]
     )

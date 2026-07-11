@@ -1,20 +1,36 @@
 from pathlib import Path
 
-from medium.keyboard import ctrl_alt, wait_for_user, press_enter
+from medium.keyboard import ctrl_alt, wait_for_user, press_enter, ctrl_b, press_home, press_right, shift_right, press_end
 from medium.markdown_parser import parse_markdown
-from medium.constants import H1, H2
+from medium.constants import H1, H2, BOLD, PARAGRAPH
 from medium.clipboard import paste
 
 
-def insert_block(block):
-
+def insert_paragraph(block):
     paste(block["content"])
 
+    for fmt in block["formats"]:
+        press_home()
+        press_right(fmt["start"])
+        shift_right(fmt["end"] - fmt["start"])
+
+        if fmt["type"] == BOLD:
+            ctrl_b()
+
+    press_end()
+
+
+def insert_block(block):
     if block["type"] == H1:
+        paste(block["content"])
         ctrl_alt("1")
 
     elif block["type"] == H2:
+        paste(block["content"])
         ctrl_alt("2")
+
+    elif block["type"] == PARAGRAPH:
+        insert_paragraph(block)
 
     press_enter()
 

@@ -22,6 +22,7 @@ Another paragraph.
         {
             "type": PARAGRAPH,
             "content": "Paragraph",
+            "formats": [],
         },
         {
             "type": H2,
@@ -30,5 +31,6 @@ Another paragraph.
         {
             "type": PARAGRAPH,
             "content": "Another paragraph.",
-        },
+            "formats": [],
+        }
     ]

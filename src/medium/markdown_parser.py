@@ -1,4 +1,5 @@
 from medium.constants import H1, H2, PARAGRAPH, CODE
+from medium.paragraph_parser import parse_paragraph
 
 
 def parse_markdown(markdown: str) -> list[dict]:
@@ -43,9 +44,11 @@ def parse_markdown(markdown: str) -> list[dict]:
             })
 
         else:
+            paragraph = parse_paragraph(text)
             blocks.append({
                 "type": PARAGRAPH,
-                "content": text,
+                "content": paragraph["content"],
+                "formats": paragraph["formats"],
             })
 
     return blocks
