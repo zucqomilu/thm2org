@@ -57,6 +57,12 @@ def ctrl_b():
         keyboard.release("b")
 
 
+def ctrl_i():
+    with keyboard.pressed(Key.ctrl):
+        keyboard.press("i")
+        keyboard.release("i")
+
+
 def ctrl_alt(number: str):
     with keyboard.pressed(Key.ctrl):
         with keyboard.pressed(Key.alt):

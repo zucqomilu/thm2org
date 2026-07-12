@@ -1,10 +1,10 @@
 import re
 
-from medium.constants import BOLD, CODE
+from medium.constants import BOLD, CODE, ITALIC
 
 
 INLINE_PATTERN = re.compile(
-    r"\*\*(.+?)\*\*|`(.+?)`"
+    r"\*\*(.+?)\*\*|`(.+?)`|\*(.+?)\*"
 )
 
 
@@ -27,9 +27,13 @@ def parse_paragraph(text: str) -> dict:
             inline_text = match.group(1)
             format_type = BOLD
 
-        else:
+        elif match.group(2):
             inline_text = match.group(2)
             format_type = CODE
+
+        else:
+            inline_text = match.group(3)
+            format_type = ITALIC
 
 
         content += inline_text

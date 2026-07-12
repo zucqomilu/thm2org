@@ -1,6 +1,6 @@
 import pytest
 
-from medium.constants import BOLD, CODE
+from medium.constants import BOLD, CODE, ITALIC
 from medium.paragraph_parser import parse_paragraph
 
 
@@ -94,21 +94,42 @@ def test_parse_paragraph_inline_code():
 
 
 @pytest.mark.unit
-def test_parse_paragraph_bold_and_code():
+def test_parse_paragraph_italic():
     assert parse_paragraph(
-        "This has **bold** and `code`."
+        "This is *italic* text."
     ) == {
-        "content": "This has bold and code.",
+        "content": "This is italic text.",
+        "formats": [
+            {
+                "type": ITALIC,
+                "start": 8,
+                "end": 14,
+            }
+        ],
+    }
+
+
+@pytest.mark.unit
+def test_parse_paragraph_all_formats():
+    assert parse_paragraph(
+        "**bold** *italic* `code`"
+    ) == {
+        "content": "bold italic code",
         "formats": [
             {
                 "type": BOLD,
-                "start": 9,
-                "end": 13,
+                "start": 0,
+                "end": 4,
+            },
+            {
+                "type": ITALIC,
+                "start": 5,
+                "end": 11,
             },
             {
                 "type": CODE,
-                "start": 18,
-                "end": 22,
+                "start": 12,
+                "end": 16,
             },
         ],
     }

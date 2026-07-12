@@ -1,8 +1,8 @@
 from pathlib import Path
 
-from medium.keyboard import ctrl_alt, press_backtick, wait_for_user, press_enter, ctrl_b, press_home, press_right, shift_right, press_end
+from medium.keyboard import ctrl_alt, press_backtick, wait_for_user, press_enter, ctrl_b, press_home, press_right, shift_right, press_end, ctrl_i
 from medium.markdown_parser import parse_markdown
-from medium.constants import H1, H2, BOLD, PARAGRAPH, CODE
+from medium.constants import H1, H2, BOLD, PARAGRAPH, CODE, ITALIC
 from medium.clipboard import paste
 
 
@@ -17,8 +17,11 @@ def insert_paragraph(block):
         if fmt["type"] == BOLD:
             ctrl_b()
 
-        if fmt["type"] == CODE:
+        elif fmt["type"] == CODE:
             press_backtick()
+
+        elif fmt["type"] == ITALIC:
+            ctrl_i()
 
     press_end()
 

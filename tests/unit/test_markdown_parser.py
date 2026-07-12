@@ -1,5 +1,5 @@
 import pytest
-from medium.constants import H1, H2, PARAGRAPH, CODE
+from medium.constants import H1, H2, PARAGRAPH, CODE, ITALIC
 from medium.markdown_parser import parse_markdown
 
 
@@ -49,6 +49,25 @@ def test_parse_markdown_inline_code():
                     "type": CODE,
                     "start": 4,
                     "end": 8,
+                }
+            ],
+        }
+    ]
+
+
+@pytest.mark.unit
+def test_parse_markdown_italic():
+    markdown = "This is *italic*."
+
+    assert parse_markdown(markdown) == [
+        {
+            "type": PARAGRAPH,
+            "content": "This is italic.",
+            "formats": [
+                {
+                    "type": ITALIC,
+                    "start": 8,
+                    "end": 14,
                 }
             ],
         }

@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import call, patch
 
-from medium.constants import H1, H2, PARAGRAPH, CODE, BOLD
+from medium.constants import H1, H2, PARAGRAPH, CODE, BOLD, ITALIC
 from medium.publisher import insert_block, publish, insert_paragraph
 
 
@@ -122,44 +122,86 @@ def test_insert_paragraph_code(mock_paste, mock_press_home, mock_press_right, mo
 @patch("medium.publisher.press_end")
 @patch("medium.publisher.press_backtick")
 @patch("medium.publisher.ctrl_b")
+@patch("medium.publisher.ctrl_i")
 @patch("medium.publisher.shift_right")
 @patch("medium.publisher.press_right")
 @patch("medium.publisher.press_home")
 @patch("medium.publisher.paste")
-def test_insert_paragraph_multiple_formats(mock_paste, mock_press_home, mock_press_right, mock_shift_right, mock_ctrl_b, mock_press_backtick, mock_press_end):
+def test_insert_paragraph_multiple_formats(mock_paste, mock_press_home, mock_press_right, mock_shift_right, mock_ctrl_b, mock_ctrl_i, mock_press_backtick, mock_press_end):
     block = {
         "type": PARAGRAPH,
-        "content": "This has bold and code.",
+        "content": "bold italic code",
         "formats": [
             {
                 "type": BOLD,
-                "start": 9,
-                "end": 13,
+                "start": 0,
+                "end": 4,
+            },
+            {
+                "type": ITALIC,
+                "start": 5,
+                "end": 11,
             },
             {
                 "type": CODE,
-                "start": 18,
-                "end": 22,
+                "start": 12,
+                "end": 16,
             },
         ],
     }
 
     insert_paragraph(block)
 
-    mock_paste.assert_called_once_with("This has bold and code.")
+    mock_paste.assert_called_once_with("bold italic code")
 
-    assert mock_press_home.call_count == 2
+    assert mock_press_home.call_count == 3
 
     assert mock_press_right.call_args_list == [
-        call(9),
-        call(18),
+        call(0),
+        call(5),
+        call(12),
     ]
 
     assert mock_shift_right.call_args_list == [
         call(4),
+        call(6),
         call(4),
     ]
 
     mock_ctrl_b.assert_called_once()
+    mock_ctrl_i.assert_called_once()
     mock_press_backtick.assert_called_once()
     mock_press_end.assert_called_once()
+
+
+@pytest.mark.unit
+@patch("medium.publisher.press_end")
+@patch("medium.publisher.ctrl_i")
+@patch("medium.publisher.shift_right")
+@patch("medium.publisher.press_right")
+@patch("medium.publisher.press_home")
+@patch("medium.publisher.paste")
+def test_insert_paragraph_italic(mock_paste, mock_press_home, mock_press_right, mock_shift_right, mock_ctrl_i, mock_press_end,
+):
+    block = {
+        "type": PARAGRAPH,
+        "content": "This is italic.",
+        "formats": [
+            {
+                "type": ITALIC,
+                "start": 8,
+                "end": 14,
+            }
+        ],
+    }
+
+    insert_paragraph(block)
+
+    mock_paste.assert_called_once_with("This is italic.")
+    mock_press_home.assert_called_once()
+    mock_press_right.assert_called_once_with(8)
+    mock_shift_right.assert_called_once_with(6)
+    mock_ctrl_i.assert_called_once()
+    mock_press_end.assert_called_once()
+
+
