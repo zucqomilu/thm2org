@@ -1,6 +1,6 @@
 import pytest
 
-from medium.constants import BOLD
+from medium.constants import BOLD, CODE
 from medium.paragraph_parser import parse_paragraph
 
 
@@ -73,5 +73,42 @@ def test_bold_offsets():
                 "start": 6,
                 "end": 11,
             }
+        ],
+    }
+
+
+@pytest.mark.unit
+def test_parse_paragraph_inline_code():
+    assert parse_paragraph(
+        "Use `nmap` here."
+    ) == {
+        "content": "Use nmap here.",
+        "formats": [
+            {
+                "type": CODE,
+                "start": 4,
+                "end": 8,
+            }
+        ],
+    }
+
+
+@pytest.mark.unit
+def test_parse_paragraph_bold_and_code():
+    assert parse_paragraph(
+        "This has **bold** and `code`."
+    ) == {
+        "content": "This has bold and code.",
+        "formats": [
+            {
+                "type": BOLD,
+                "start": 9,
+                "end": 13,
+            },
+            {
+                "type": CODE,
+                "start": 18,
+                "end": 22,
+            },
         ],
     }

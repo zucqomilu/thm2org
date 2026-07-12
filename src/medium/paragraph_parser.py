@@ -1,9 +1,11 @@
 import re
 
-from medium.constants import BOLD
+from medium.constants import BOLD, CODE
 
 
-BOLD_PATTERN = re.compile(r"\*\*(.+?)\*\*")
+INLINE_PATTERN = re.compile(
+    r"\*\*(.+?)\*\*|`(.+?)`"
+)
 
 
 def parse_paragraph(text: str) -> dict:
@@ -12,7 +14,7 @@ def parse_paragraph(text: str) -> dict:
 
     position = 0
 
-    for match in BOLD_PATTERN.finditer(text):
+    for match in INLINE_PATTERN.finditer(text):
         start, end = match.span()
 
         # Text before the bold section
@@ -21,14 +23,21 @@ def parse_paragraph(text: str) -> dict:
         # Start index in the final plain text
         format_start = len(content)
 
-        bold_text = match.group(1)
+        if match.group(1):
+            inline_text = match.group(1)
+            format_type = BOLD
 
-        content += bold_text
+        else:
+            inline_text = match.group(2)
+            format_type = CODE
+
+
+        content += inline_text
 
         formats.append({
-            "type": BOLD,
+            "type": format_type,
             "start": format_start,
-            "end": format_start + len(bold_text),
+            "end": format_start + len(inline_text),
         })
 
         position = end

@@ -46,6 +46,11 @@ def shift_right(times=1):
             keyboard.release(Key.right)
 
         
+def press_backtick():
+    keyboard.press("`")
+    keyboard.release("`")
+
+
 def ctrl_b():
     with keyboard.pressed(Key.ctrl):
         keyboard.press("b")
