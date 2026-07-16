@@ -16,7 +16,8 @@ def test_publish_integration(mock_paste, mock_ctrl_alt, mock_press_enter, mock_w
         "# My Title\n\n"
         "This is a paragraph.\n\n"
         "## Enumeration\n\n"
-        "Another paragraph.\n",
+        "Another paragraph.\n"
+        "> This is a quote.\n",
         encoding="utf-8",
     )
 
@@ -45,5 +46,9 @@ def test_publish_integration(mock_paste, mock_ctrl_alt, mock_press_enter, mock_w
         ("enter",),
 
         ("paste", "Another paragraph."),
+        ("enter",),
+
+        ("paste", "This is a quote."),
+        ("heading", "5"),
         ("enter",),
     ]

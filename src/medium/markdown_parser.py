@@ -1,4 +1,4 @@
-from medium.constants import H1, H2, PARAGRAPH, CODE
+from medium.constants import H1, H2, PARAGRAPH, CODE, QUOTE
 from medium.paragraph_parser import parse_paragraph
 
 
@@ -40,6 +40,12 @@ def parse_markdown(markdown: str) -> list[dict]:
         elif text.startswith("# "):
             blocks.append({
                 "type": H1,
+                "content": text[2:],
+            })
+
+        elif text.startswith("> "):
+            blocks.append({
+                "type": QUOTE,
                 "content": text[2:],
             })
 

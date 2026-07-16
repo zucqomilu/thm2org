@@ -1,8 +1,8 @@
 import pytest
 from unittest.mock import call, patch
 
-from medium.constants import H1, H2, PARAGRAPH, CODE, BOLD, ITALIC
-from medium.publisher import insert_block, publish, insert_paragraph
+from medium.constants import H1, H2, PARAGRAPH, CODE, BOLD, ITALIC, QUOTE, LINK
+from medium.publisher import insert_block, publish, insert_paragraph, insert_link
 
 
 @pytest.mark.unit
@@ -205,3 +205,70 @@ def test_insert_paragraph_italic(mock_paste, mock_press_home, mock_press_right, 
     mock_press_end.assert_called_once()
 
 
+@pytest.mark.unit
+@patch("medium.publisher.press_enter")
+@patch("medium.publisher.ctrl_alt")
+@patch("medium.publisher.paste")
+def test_insert_quote(mock_paste, mock_ctrl_alt, mock_press_enter):
+    block = {
+        "type": QUOTE,
+        "content": "This is a quote.",
+    }
+
+    insert_block(block)
+
+    mock_paste.assert_called_once_with("This is a quote.")
+    mock_ctrl_alt.assert_called_once_with("5")
+    mock_press_enter.assert_called_once()
+
+
+@pytest.mark.unit
+@patch("medium.publisher.press_enter")
+@patch("medium.publisher.insert_link")
+@patch("medium.publisher.paste")
+@patch("medium.publisher.press_end")
+@patch("medium.publisher.press_home")
+@patch("medium.publisher.press_right")
+@patch("medium.publisher.shift_right")
+def test_insert_paragraph_link(mock_shift_right, mock_press_right, mock_press_home, mock_press_end, mock_paste, mock_insert_link, mock_press_enter):
+    block = {
+        "type": PARAGRAPH,
+        "content": "Visit TryHackMe.",
+        "formats": [
+            {
+                "type": LINK,
+                "start": 6,
+                "end": 15,
+                "url": "https://tryhackme.com",
+            }
+        ],
+    }
+
+    insert_block(block)
+
+    mock_paste.assert_called_once_with("Visit TryHackMe.")
+
+    mock_press_home.assert_called_once()
+    mock_press_right.assert_called_once_with(6)
+    mock_shift_right.assert_called_once_with(9)
+
+    mock_insert_link.assert_called_once_with(
+        "https://tryhackme.com"
+    )
+
+    mock_press_end.assert_called_once()
+    mock_press_enter.assert_called_once()
+
+
+@pytest.mark.unit
+@patch("medium.publisher.press_enter")
+@patch("medium.publisher.paste")
+@patch("medium.publisher.ctrl_k")
+def test_insert_link(mock_ctrl_k, mock_paste, mock_press_enter):
+    insert_link("https://tryhackme.com")
+
+    mock_ctrl_k.assert_called_once()
+    mock_paste.assert_called_once_with(
+        "https://tryhackme.com"
+    )
+    mock_press_enter.assert_called_once()

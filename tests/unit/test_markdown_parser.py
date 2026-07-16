@@ -1,5 +1,5 @@
 import pytest
-from medium.constants import H1, H2, PARAGRAPH, CODE, ITALIC
+from medium.constants import H1, H2, PARAGRAPH, CODE, ITALIC, QUOTE
 from medium.markdown_parser import parse_markdown
 
 
@@ -70,5 +70,17 @@ def test_parse_markdown_italic():
                     "end": 14,
                 }
             ],
+        }
+    ]
+
+
+@pytest.mark.unit
+def test_parse_quote():
+    markdown = "> This is a quote."
+
+    assert parse_markdown(markdown) == [
+        {
+            "type": QUOTE,
+            "content": "This is a quote.",
         }
     ]

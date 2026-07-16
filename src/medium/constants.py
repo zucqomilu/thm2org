@@ -8,3 +8,4 @@ CODE = "code"
 ITALIC = "italic"
 
 LINK = "link"
+QUOTE = "quote"

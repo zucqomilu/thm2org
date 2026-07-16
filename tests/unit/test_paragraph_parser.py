@@ -1,6 +1,6 @@
 import pytest
 
-from medium.constants import BOLD, CODE, ITALIC
+from medium.constants import BOLD, CODE, ITALIC, LINK
 from medium.paragraph_parser import parse_paragraph
 
 
@@ -131,5 +131,24 @@ def test_parse_paragraph_all_formats():
                 "start": 12,
                 "end": 16,
             },
+        ],
+    }
+
+
+@pytest.mark.unit
+def test_parse_paragraph_link():
+    result = parse_paragraph(
+        "Visit [TryHackMe](https://tryhackme.com)."
+    )
+
+    assert result == {
+        "content": "Visit TryHackMe.",
+        "formats": [
+            {
+                "type": LINK,
+                "start": 6,
+                "end": 15,
+                "url": "https://tryhackme.com",
+            }
         ],
     }
