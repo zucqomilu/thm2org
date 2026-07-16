@@ -26,6 +26,11 @@ def press_end():
     keyboard.release(Key.end)
 
 
+def press_backtick():
+    keyboard.press("`")
+    keyboard.release("`")
+
+
 def press_right(times=1):
     for _ in range(times):
         keyboard.press(Key.right)
@@ -38,42 +43,32 @@ def shift_right(times=1):
             keyboard.press(Key.right)
             keyboard.release(Key.right)
 
-        
-def press_backtick():
-    keyboard.press("`")
-    keyboard.release("`")
+
+def hotkey(*keys):
+    for key in keys:
+        keyboard.press(key)
+        sleep(.2)
+
+    for key in reversed(keys):
+        keyboard.release(key)
+        sleep(.2)
 
 
 def ctrl_v():
-    ctrl_key("v")
+    hotkey(Key.ctrl, "v")
 
 
 def ctrl_b():
-    ctrl_key("b")
+    hotkey(Key.ctrl, "b")
 
 
 def ctrl_i():
-    ctrl_key("i")
+    hotkey(Key.ctrl, "i")
 
 
 def ctrl_k():
-    ctrl_key("k")
-
-
-def ctrl_key(key: str):
-    keyboard.press(Key.ctrl)
-    sleep(.2)
-
-    keyboard.press(key)
-    sleep(.2)
-
-    keyboard.release(key)
-    keyboard.release(Key.ctrl)
-    sleep(.2)
+    hotkey(Key.ctrl, "k")
 
 
 def ctrl_alt(number: str):
-    with keyboard.pressed(Key.ctrl):
-        with keyboard.pressed(Key.alt):
-            keyboard.press(number)
-            keyboard.release(number)
+    hotkey(Key.ctrl, Key.alt, number)
