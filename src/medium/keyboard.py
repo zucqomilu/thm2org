@@ -15,13 +15,6 @@ def press_enter():
     keyboard.press(Key.enter)
     keyboard.release(Key.enter)
 
-    
-def ctrl_v():
-    sleep(.1)
-    with keyboard.pressed(Key.ctrl):
-        keyboard.press("v")
-        keyboard.release("v")
-
 
 def press_home():
     keyboard.press(Key.home)
@@ -51,16 +44,32 @@ def press_backtick():
     keyboard.release("`")
 
 
+def ctrl_v():
+    ctrl_key("v")
+
+
 def ctrl_b():
-    with keyboard.pressed(Key.ctrl):
-        keyboard.press("b")
-        keyboard.release("b")
+    ctrl_key("b")
 
 
 def ctrl_i():
-    with keyboard.pressed(Key.ctrl):
-        keyboard.press("i")
-        keyboard.release("i")
+    ctrl_key("i")
+
+
+def ctrl_k():
+    ctrl_key("k")
+
+
+def ctrl_key(key: str):
+    keyboard.press(Key.ctrl)
+    sleep(.2)
+
+    keyboard.press(key)
+    sleep(.2)
+
+    keyboard.release(key)
+    keyboard.release(Key.ctrl)
+    sleep(.2)
 
 
 def ctrl_alt(number: str):

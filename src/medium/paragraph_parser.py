@@ -1,10 +1,10 @@
 import re
 
-from medium.constants import BOLD, CODE, ITALIC
+from medium.constants import BOLD, CODE, ITALIC, LINK
 
 
 INLINE_PATTERN = re.compile(
-    r"\*\*(.+?)\*\*|`(.+?)`|\*(.+?)\*"
+    r"\[(.+?)\]\((.+?)\)|\*\*(.+?)\*\*|`(.+?)`|\*(.+?)\*"
 )
 
 
@@ -25,24 +25,38 @@ def parse_paragraph(text: str) -> dict:
 
         if match.group(1):
             inline_text = match.group(1)
-            format_type = BOLD
+            format_type = LINK
+            extra = {
+                "url": match.group(2),
+            }
 
-        elif match.group(2):
-            inline_text = match.group(2)
+        elif match.group(3):
+            inline_text = match.group(3)
+            format_type = BOLD
+            extra = {}
+
+        elif match.group(4):
+            inline_text = match.group(4)
             format_type = CODE
+            extra = {}
 
         else:
-            inline_text = match.group(3)
+            inline_text = match.group(5)
             format_type = ITALIC
+            extra = {}
 
 
         content += inline_text
 
-        formats.append({
+        fmt = {
             "type": format_type,
             "start": format_start,
             "end": format_start + len(inline_text),
-        })
+        }
+
+        fmt.update(extra)
+
+        formats.append(fmt)
 
         position = end
 

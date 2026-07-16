@@ -6,3 +6,5 @@ TEXT = "text"
 BOLD = "bold"
 CODE = "code"
 ITALIC = "italic"
+
+LINK = "link"
