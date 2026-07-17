@@ -1,15 +1,33 @@
 from pathlib import Path
 
-from medium.keyboard import ctrl_alt, press_backtick, wait_for_user, press_enter, ctrl_b, press_home, press_right, shift_right, press_end, ctrl_i, ctrl_k
+from medium.keyboard import ctrl_alt, press_backtick, wait_for_user, press_enter, ctrl_b, press_home, press_right, shift_right, press_end, ctrl_i, ctrl_k, start_code_block, press_down
 from medium.markdown_parser import parse_markdown
 from medium.constants import H1, H2, BOLD, PARAGRAPH, CODE, ITALIC, LINK, QUOTE
 from medium.clipboard import paste
+
+
+def insert_heading(block, number):
+    paste(block["content"])
+    ctrl_alt(number)
+    press_enter()
+
+
+def insert_quote(block):
+    paste(block["content"])
+    ctrl_alt("5")
+    press_enter()
 
 
 def insert_link(url):
     ctrl_k()
     paste(url)
     press_enter()
+
+
+def insert_code_block(block):
+    start_code_block()
+    paste(block["content"])
+    press_down()
 
 
 def insert_paragraph(block):
@@ -33,25 +51,24 @@ def insert_paragraph(block):
             insert_link(fmt["url"])
             
     press_end()
+    press_enter()
 
 
 def insert_block(block):
     if block["type"] == H1:
-        paste(block["content"])
-        ctrl_alt("1")
+        insert_heading(block, "1")
 
     elif block["type"] == H2:
-        paste(block["content"])
-        ctrl_alt("2")
+        insert_heading(block, "2")
 
     elif block["type"] == PARAGRAPH:
         insert_paragraph(block)
 
     elif block["type"] == QUOTE:
-        paste(block["content"])
-        ctrl_alt("5")
+        insert_quote(block)
 
-    press_enter()
+    elif block["type"] == CODE:
+        insert_code_block(block)
 
     
 def publish(markdown_file: str):

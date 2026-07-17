@@ -2,7 +2,16 @@ import pytest
 from unittest.mock import call, patch
 
 from medium.constants import H1, H2, PARAGRAPH, CODE, BOLD, ITALIC, QUOTE, LINK
-from medium.publisher import insert_block, publish, insert_paragraph, insert_link
+from medium.publisher import insert_block, publish, insert_paragraph, insert_link, insert_heading, insert_code_block, insert_quote
+
+
+@pytest.fixture
+def paragraph_block():
+    return {
+        "type": PARAGRAPH,
+        "content": "",
+        "formats": [],
+    }
 
 
 @pytest.mark.unit
@@ -10,12 +19,10 @@ from medium.publisher import insert_block, publish, insert_paragraph, insert_lin
 @patch("medium.publisher.ctrl_alt")
 @patch("medium.publisher.paste")
 def test_insert_h1(mock_paste, mock_ctrl_alt, mock_press_enter):
-    block = {
+    insert_heading({
         "type": H1,
         "content": "My Title",
-    }
-
-    insert_block(block)
+    }, "1")
 
     mock_paste.assert_called_once_with("My Title")
     mock_ctrl_alt.assert_called_once_with("1")
@@ -27,12 +34,10 @@ def test_insert_h1(mock_paste, mock_ctrl_alt, mock_press_enter):
 @patch("medium.publisher.ctrl_alt")
 @patch("medium.publisher.paste")
 def test_insert_h2(mock_paste, mock_ctrl_alt, mock_press_enter):
-    block = {
+    insert_heading({
         "type": H2,
         "content": "Enumeration",
-    }
-
-    insert_block(block)
+    }, "2")
 
     mock_paste.assert_called_once_with("Enumeration")
     mock_ctrl_alt.assert_called_once_with("2")
@@ -41,19 +46,19 @@ def test_insert_h2(mock_paste, mock_ctrl_alt, mock_press_enter):
 
 @pytest.mark.unit
 @patch("medium.publisher.press_enter")
+@patch("medium.publisher.press_end")
 @patch("medium.publisher.ctrl_alt")
 @patch("medium.publisher.paste")
-def test_insert_block_paragraph(mock_paste, mock_ctrl_alt, mock_press_enter):
-    block = {
+def test_insert_block_paragraph(mock_paste, mock_ctrl_alt, mock_press_enter, mock_press_end):
+    insert_paragraph({
         "type": PARAGRAPH,
         "content": "Paragraph",
         "formats": [],
-    }
-
-    insert_block(block)
-
+    })
+    
     mock_paste.assert_called_once_with("Paragraph")
     mock_ctrl_alt.assert_not_called()
+    mock_press_end.assert_called_once()
     mock_press_enter.assert_called_once()
 
 
@@ -96,7 +101,7 @@ Paragraph
 @patch("medium.publisher.press_home")
 @patch("medium.publisher.paste")
 def test_insert_paragraph_code(mock_paste, mock_press_home, mock_press_right, mock_shift_right, mock_press_backtick, mock_press_end):
-    block = {
+    insert_paragraph({
         "type": PARAGRAPH,
         "content": "Use nmap.",
         "formats": [
@@ -106,9 +111,7 @@ def test_insert_paragraph_code(mock_paste, mock_press_home, mock_press_right, mo
                 "end": 8,
             }
         ],
-    }
-
-    insert_paragraph(block)
+    })
 
     mock_paste.assert_called_once_with("Use nmap.")
     mock_press_home.assert_called_once()
@@ -128,7 +131,7 @@ def test_insert_paragraph_code(mock_paste, mock_press_home, mock_press_right, mo
 @patch("medium.publisher.press_home")
 @patch("medium.publisher.paste")
 def test_insert_paragraph_multiple_formats(mock_paste, mock_press_home, mock_press_right, mock_shift_right, mock_ctrl_b, mock_ctrl_i, mock_press_backtick, mock_press_end):
-    block = {
+    insert_paragraph({
         "type": PARAGRAPH,
         "content": "bold italic code",
         "formats": [
@@ -148,26 +151,12 @@ def test_insert_paragraph_multiple_formats(mock_paste, mock_press_home, mock_pre
                 "end": 16,
             },
         ],
-    }
-
-    insert_paragraph(block)
+    })
 
     mock_paste.assert_called_once_with("bold italic code")
-
     assert mock_press_home.call_count == 3
-
-    assert mock_press_right.call_args_list == [
-        call(0),
-        call(5),
-        call(12),
-    ]
-
-    assert mock_shift_right.call_args_list == [
-        call(4),
-        call(6),
-        call(4),
-    ]
-
+    assert mock_press_right.call_args_list == [call(0), call(5), call(12)]
+    assert mock_shift_right.call_args_list == [call(4), call(6), call(4)]
     mock_ctrl_b.assert_called_once()
     mock_ctrl_i.assert_called_once()
     mock_press_backtick.assert_called_once()
@@ -181,9 +170,8 @@ def test_insert_paragraph_multiple_formats(mock_paste, mock_press_home, mock_pre
 @patch("medium.publisher.press_right")
 @patch("medium.publisher.press_home")
 @patch("medium.publisher.paste")
-def test_insert_paragraph_italic(mock_paste, mock_press_home, mock_press_right, mock_shift_right, mock_ctrl_i, mock_press_end,
-):
-    block = {
+def test_insert_paragraph_italic(mock_paste, mock_press_home, mock_press_right, mock_shift_right, mock_ctrl_i, mock_press_end):
+    insert_paragraph({
         "type": PARAGRAPH,
         "content": "This is italic.",
         "formats": [
@@ -193,9 +181,7 @@ def test_insert_paragraph_italic(mock_paste, mock_press_home, mock_press_right, 
                 "end": 14,
             }
         ],
-    }
-
-    insert_paragraph(block)
+    })
 
     mock_paste.assert_called_once_with("This is italic.")
     mock_press_home.assert_called_once()
@@ -210,12 +196,10 @@ def test_insert_paragraph_italic(mock_paste, mock_press_home, mock_press_right, 
 @patch("medium.publisher.ctrl_alt")
 @patch("medium.publisher.paste")
 def test_insert_quote(mock_paste, mock_ctrl_alt, mock_press_enter):
-    block = {
+    insert_quote({
         "type": QUOTE,
         "content": "This is a quote.",
-    }
-
-    insert_block(block)
+    })
 
     mock_paste.assert_called_once_with("This is a quote.")
     mock_ctrl_alt.assert_called_once_with("5")
@@ -231,7 +215,7 @@ def test_insert_quote(mock_paste, mock_ctrl_alt, mock_press_enter):
 @patch("medium.publisher.press_right")
 @patch("medium.publisher.shift_right")
 def test_insert_paragraph_link(mock_shift_right, mock_press_right, mock_press_home, mock_press_end, mock_paste, mock_insert_link, mock_press_enter):
-    block = {
+    insert_paragraph({
         "type": PARAGRAPH,
         "content": "Visit TryHackMe.",
         "formats": [
@@ -242,20 +226,13 @@ def test_insert_paragraph_link(mock_shift_right, mock_press_right, mock_press_ho
                 "url": "https://tryhackme.com",
             }
         ],
-    }
-
-    insert_block(block)
+    })
 
     mock_paste.assert_called_once_with("Visit TryHackMe.")
-
     mock_press_home.assert_called_once()
     mock_press_right.assert_called_once_with(6)
     mock_shift_right.assert_called_once_with(9)
-
-    mock_insert_link.assert_called_once_with(
-        "https://tryhackme.com"
-    )
-
+    mock_insert_link.assert_called_once_with("https://tryhackme.com")
     mock_press_end.assert_called_once()
     mock_press_enter.assert_called_once()
 
@@ -268,7 +245,78 @@ def test_insert_link(mock_ctrl_k, mock_paste, mock_press_enter):
     insert_link("https://tryhackme.com")
 
     mock_ctrl_k.assert_called_once()
-    mock_paste.assert_called_once_with(
-        "https://tryhackme.com"
-    )
+    mock_paste.assert_called_once_with("https://tryhackme.com")
     mock_press_enter.assert_called_once()
+
+
+@pytest.mark.unit
+@patch("medium.publisher.press_down")
+@patch("medium.publisher.press_enter")
+@patch("medium.publisher.paste")
+@patch("medium.publisher.start_code_block")
+def test_insert_code_block(mock_start, mock_paste, mock_press_enter, mock_press_down):
+    insert_code_block({
+        "type": CODE,
+        "content": 'print("Hello")',
+    })
+
+    mock_start.assert_called_once()
+    mock_paste.assert_called_once_with('print("Hello")')
+    mock_press_down.assert_called_once()
+    mock_press_enter.assert_not_called()
+
+
+@patch("medium.publisher.insert_heading")
+def test_insert_block_dispatches_h1(mock_insert):
+    block = {"type": H1, "content": "Title"}
+
+    insert_block(block)
+
+    mock_insert.assert_called_once_with(block, "1")
+
+
+@patch("medium.publisher.insert_heading")
+def test_insert_block_dispatches_h2(mock_insert):
+    block = {"type": H2, "content": "Heading"}
+
+    insert_block(block)
+
+    mock_insert.assert_called_once_with(block, "2")
+
+
+@patch("medium.publisher.insert_paragraph")
+def test_insert_block_dispatches_paragraph(mock_insert):
+    block = {
+        "type": PARAGRAPH,
+        "content": "Paragraph",
+        "formats": [],
+    }
+
+    insert_block(block)
+
+    mock_insert.assert_called_once_with(block)
+
+
+@patch("medium.publisher.insert_quote")
+def test_insert_block_dispatches_quote(mock_insert):
+    block = {
+        "type": QUOTE,
+        "content": "Quote",
+    }
+
+    insert_block(block)
+
+    mock_insert.assert_called_once_with(block)
+
+
+@pytest.mark.unit
+@patch("medium.publisher.insert_code_block")
+def test_insert_block_dispatches_code(mock_insert):
+    block = {
+        "type": CODE,
+        "content": "print()",
+    }
+
+    insert_block(block)
+
+    mock_insert.assert_called_once_with(block)

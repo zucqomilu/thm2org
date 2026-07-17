@@ -26,9 +26,19 @@ def press_end():
     keyboard.release(Key.end)
 
 
+def press_down():
+    keyboard.press(Key.down)
+    keyboard.release(Key.down)
+
+
 def press_backtick():
     keyboard.press("`")
     keyboard.release("`")
+
+
+def start_code_block():
+    for _ in range(3):
+        press_backtick()
 
 
 def press_right(times=1):
