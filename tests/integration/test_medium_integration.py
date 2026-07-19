@@ -5,11 +5,18 @@ from medium.publisher import publish
 
 
 @pytest.mark.integration
+@patch("medium.publisher.type_bullet")
+@patch("medium.publisher.press_backspace")
+@patch("medium.publisher.press_home")
+@patch("medium.publisher.press_right")
+@patch("medium.publisher.shift_right")
+@patch("medium.publisher.press_end")
 @patch("medium.publisher.wait_for_user")
 @patch("medium.publisher.press_enter")
 @patch("medium.publisher.ctrl_alt")
 @patch("medium.publisher.paste")
-def test_publish_integration(mock_paste, mock_ctrl_alt, mock_press_enter, mock_wait_for_user, tmp_path):
+def test_publish_integration(mock_paste, mock_ctrl_alt, mock_press_enter, mock_wait_for_user, mock_press_end, mock_shift_right, mock_press_right, mock_press_home, mock_press_backspace, mock_type_bullet, tmp_path):
+    _ = mock_press_end, mock_shift_right, mock_press_right, mock_press_home, mock_press_backspace, mock_type_bullet
     markdown = tmp_path / "article.md"
 
     markdown.write_text(
@@ -17,7 +24,9 @@ def test_publish_integration(mock_paste, mock_ctrl_alt, mock_press_enter, mock_w
         "This is a paragraph.\n\n"
         "## Enumeration\n\n"
         "Another paragraph.\n"
-        "> This is a quote.\n",
+        "> This is a quote.\n"
+        "- First\n"
+        "- Second\n",
         encoding="utf-8",
     )
 
@@ -28,6 +37,10 @@ def test_publish_integration(mock_paste, mock_ctrl_alt, mock_press_enter, mock_w
     mock_ctrl_alt.side_effect = lambda number: operations.append(("heading", number))
 
     mock_press_enter.side_effect = lambda: operations.append(("enter",))
+
+    mock_type_bullet.side_effect = lambda: operations.append(("bullet",))
+    
+    mock_press_backspace.side_effect = lambda: operations.append(("backspace",))
 
     publish(str(markdown))
 
@@ -51,4 +64,14 @@ def test_publish_integration(mock_paste, mock_ctrl_alt, mock_press_enter, mock_w
         ("paste", "This is a quote."),
         ("heading", "5"),
         ("enter",),
+
+        ("bullet",),
+        
+        ("paste", "First"),
+        ("enter",),
+
+        ("paste", "Second"),
+        ("enter",),
+
+        ("backspace",),
     ]

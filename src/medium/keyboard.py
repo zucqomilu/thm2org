@@ -36,6 +36,19 @@ def press_backtick():
     keyboard.release("`")
 
 
+def press_backspace():
+    keyboard.press(Key.backspace)
+    keyboard.release(Key.backspace)
+
+
+def type_bullet():
+    with keyboard.pressed(Key.shift):
+        keyboard.press("0")
+        keyboard.release("0")
+        
+    keyboard.press(Key.space)
+    keyboard.release(Key.space)
+
 def start_code_block():
     for _ in range(3):
         press_backtick()

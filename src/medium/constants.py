@@ -9,3 +9,6 @@ ITALIC = "italic"
 
 LINK = "link"
 QUOTE = "quote"
+
+UL = "ul"
+OL = "ol"

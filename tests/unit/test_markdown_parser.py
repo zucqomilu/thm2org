@@ -1,5 +1,5 @@
 import pytest
-from medium.constants import H1, H2, PARAGRAPH, CODE, ITALIC, QUOTE
+from medium.constants import H1, H2, PARAGRAPH, CODE, ITALIC, QUOTE, UL, BOLD
 from medium.markdown_parser import parse_markdown
 
 
@@ -82,5 +82,60 @@ def test_parse_quote():
         {
             "type": QUOTE,
             "content": "This is a quote.",
+        }
+    ]
+
+
+@pytest.mark.unit
+def test_parse_markdown_unordered_list():
+    markdown = """- First
+- Second
+- Third"""
+
+    assert parse_markdown(markdown) == [
+        {
+            "type": UL,
+            "items": [
+                {
+                    "content": "First",
+                    "formats": [],
+                },
+                {
+                    "content": "Second",
+                    "formats": [],
+                },
+                {
+                    "content": "Third",
+                    "formats": [],
+                },
+            ],
+        }
+    ]
+
+
+@pytest.mark.unit
+def test_parse_markdown_unordered_list_with_formats():
+    markdown = "- **Bold** and *italic*"
+
+    assert parse_markdown(markdown) == [
+        {
+            "type": UL,
+            "items": [
+                {
+                    "content": "Bold and italic",
+                    "formats": [
+                        {
+                            "type": BOLD,
+                            "start": 0,
+                            "end": 4,
+                        },
+                        {
+                            "type": ITALIC,
+                            "start": 9,
+                            "end": 15,
+                        },
+                    ],
+                }
+            ],
         }
     ]
