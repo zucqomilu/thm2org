@@ -1,5 +1,5 @@
 import pytest
-from medium.constants import H1, H2, PARAGRAPH, CODE, ITALIC, QUOTE, UL, BOLD
+from medium.constants import H1, H2, PARAGRAPH, CODE, ITALIC, QUOTE, UL, BOLD, OL
 from medium.markdown_parser import parse_markdown
 
 
@@ -138,4 +138,75 @@ def test_parse_markdown_unordered_list_with_formats():
                 }
             ],
         }
+    ]
+
+
+@pytest.mark.unit
+def test_parse_ordered_list():
+    markdown = (
+        "1. First item\n"
+        "2. Second item\n"
+        "3. Third item\n"
+    )
+
+    result = parse_markdown(markdown)
+
+    assert result == [
+        {
+            "type": OL,
+            "items": [
+                {
+                    "content": "First item",
+                    "formats": [],
+                },
+                {
+                    "content": "Second item",
+                    "formats": [],
+                },
+                {
+                    "content": "Third item",
+                    "formats": [],
+                },
+            ],
+        },
+    ]
+
+
+@pytest.mark.unit
+def test_parse_ordered_list_between_paragraphs():
+    markdown = (
+        "Before the list.\n"
+        "\n"
+        "1. First item\n"
+        "2. Second item\n"
+        "\n"
+        "After the list.\n"
+    )
+
+    result = parse_markdown(markdown)
+
+    assert result == [
+        {
+            "type": PARAGRAPH,
+            "content": "Before the list.",
+            "formats": [],
+        },
+        {
+            "type": OL,
+            "items": [
+                {
+                    "content": "First item",
+                    "formats": [],
+                },
+                {
+                    "content": "Second item",
+                    "formats": [],
+                },
+            ],
+        },
+        {
+            "type": PARAGRAPH,
+            "content": "After the list.",
+            "formats": [],
+        },
     ]

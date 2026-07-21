@@ -5,6 +5,7 @@ from medium.publisher import publish
 
 
 @pytest.mark.integration
+@patch("medium.publisher.type_numbered_item")
 @patch("medium.publisher.type_bullet")
 @patch("medium.publisher.press_backspace")
 @patch("medium.publisher.press_home")
@@ -15,8 +16,9 @@ from medium.publisher import publish
 @patch("medium.publisher.press_enter")
 @patch("medium.publisher.ctrl_alt")
 @patch("medium.publisher.paste")
-def test_publish_integration(mock_paste, mock_ctrl_alt, mock_press_enter, mock_wait_for_user, mock_press_end, mock_shift_right, mock_press_right, mock_press_home, mock_press_backspace, mock_type_bullet, tmp_path):
-    _ = mock_press_end, mock_shift_right, mock_press_right, mock_press_home, mock_press_backspace, mock_type_bullet
+def test_publish_integration(mock_paste, mock_ctrl_alt, mock_press_enter, mock_wait_for_user, mock_press_end, mock_shift_right,
+                             mock_press_right, mock_press_home, mock_press_backspace, mock_type_bullet, mock_type_numbered_item, tmp_path):
+    _ = mock_press_end, mock_shift_right, mock_press_right, mock_press_home
     markdown = tmp_path / "article.md"
 
     markdown.write_text(
@@ -25,22 +27,22 @@ def test_publish_integration(mock_paste, mock_ctrl_alt, mock_press_enter, mock_w
         "## Enumeration\n\n"
         "Another paragraph.\n"
         "> This is a quote.\n"
-        "- First\n"
-        "- Second\n",
+        "- First unordered item\n"
+        "- Second unordered item\n"
+        "\n"
+        "1. First numbered item\n"
+        "2. Second numbered item\n",
         encoding="utf-8",
     )
 
     operations = []
 
     mock_paste.side_effect = lambda text: operations.append(("paste", text))
-
     mock_ctrl_alt.side_effect = lambda number: operations.append(("heading", number))
-
     mock_press_enter.side_effect = lambda: operations.append(("enter",))
-
     mock_type_bullet.side_effect = lambda: operations.append(("bullet",))
-    
     mock_press_backspace.side_effect = lambda: operations.append(("backspace",))
+    mock_type_numbered_item.side_effect = lambda: operations.append(("numbered_item",))
 
     publish(str(markdown))
 
@@ -67,10 +69,19 @@ def test_publish_integration(mock_paste, mock_ctrl_alt, mock_press_enter, mock_w
 
         ("bullet",),
         
-        ("paste", "First"),
+        ("paste", "First unordered item"),
         ("enter",),
 
-        ("paste", "Second"),
+        ("paste", "Second unordered item"),
+        ("enter",),
+
+        ("backspace",),
+
+        ("numbered_item",),
+        ("paste", "First numbered item"),
+        ("enter",),
+
+        ("paste", "Second numbered item"),
         ("enter",),
 
         ("backspace",),

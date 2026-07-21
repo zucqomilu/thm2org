@@ -49,6 +49,18 @@ def type_bullet():
     keyboard.press(Key.space)
     keyboard.release(Key.space)
 
+
+def type_numbered_item():
+    keyboard.press("1")
+    keyboard.release("1")
+
+    keyboard.press(".")
+    keyboard.release(".")
+
+    keyboard.press(Key.space)
+    keyboard.release(Key.space)
+
+
 def start_code_block():
     for _ in range(3):
         press_backtick()

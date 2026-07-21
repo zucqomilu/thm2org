@@ -1,5 +1,10 @@
-from medium.constants import H1, H2, PARAGRAPH, CODE, QUOTE, UL
+import re
+
+from medium.constants import H1, H2, PARAGRAPH, CODE, QUOTE, UL, OL
 from medium.paragraph_parser import parse_paragraph
+
+
+ORDERED_LIST_PATTERN = re.compile(r"^\d+\. ")
 
 
 def parse_markdown(markdown: str) -> list[dict]:
@@ -71,6 +76,28 @@ def parse_markdown(markdown: str) -> list[dict]:
 
             blocks.append({
                 "type": UL,
+                "items": items,
+            })
+
+            continue
+
+        elif ORDERED_LIST_PATTERN.match(text):
+            items = []
+
+            while i < len(lines) and ORDERED_LIST_PATTERN.match(lines[i]):
+                item_text = ORDERED_LIST_PATTERN.sub("", lines[i], count=1)
+
+                paragraph = parse_paragraph(item_text)
+
+                items.append({
+                    "content": paragraph["content"],
+                    "formats": paragraph["formats"],
+                })
+
+                i += 1
+
+            blocks.append({
+                "type": OL,
                 "items": items,
             })
 

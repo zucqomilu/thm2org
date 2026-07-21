@@ -1,8 +1,8 @@
 import pytest
 from unittest.mock import call, patch
 
-from medium.constants import H1, H2, PARAGRAPH, CODE, BOLD, ITALIC, QUOTE, LINK, UL
-from medium.publisher import insert_block, publish, insert_paragraph, insert_link, insert_heading, insert_code_block, insert_quote, insert_unordered_list
+from medium.constants import H1, H2, PARAGRAPH, CODE, BOLD, ITALIC, QUOTE, LINK, UL, OL
+from medium.publisher import insert_block, publish, insert_paragraph, insert_link, insert_heading, insert_code_block, insert_quote, insert_unordered_list, insert_numbered_list
 
 
 # ------------------------------------------------------------------
@@ -360,6 +360,51 @@ def test_insert_unordered_list(mock_type_bullet, mock_paste, mock_format_paragra
 
 
 # ------------------------------------------------------------------
+# OL tests
+# ------------------------------------------------------------------
+
+
+@pytest.mark.unit
+@patch("medium.publisher.format_paragraph")
+@patch("medium.publisher.press_backspace")
+@patch("medium.publisher.press_enter")
+@patch("medium.publisher.type_numbered_item")
+@patch("medium.publisher.paste")
+def test_insert_numbered_list(mock_paste, mock_type_numbered_item, mock_press_enter, mock_press_backspace, mock_format_paragraph):
+    _ = mock_format_paragraph
+    block = {
+        "type": OL,
+        "items": [
+            {
+                "content": "First item",
+                "formats": [],
+            },
+            {
+                "content": "Second item",
+                "formats": [],
+            },
+            {
+                "content": "Third item",
+                "formats": [],
+            },
+        ],
+    }
+
+    insert_numbered_list(block)
+
+    mock_type_numbered_item.assert_called_once()
+
+    assert mock_paste.call_args_list == [
+        call("First item"),
+        call("Second item"),
+        call("Third item"),
+    ]
+
+    assert mock_press_enter.call_count == 3
+    mock_press_backspace.assert_called_once()
+
+
+# ------------------------------------------------------------------
 # Dispatchers tests
 # ------------------------------------------------------------------
 
@@ -426,6 +471,24 @@ def test_insert_block_dispatches_unordered_list(mock_insert):
     block = {
         "type": UL,
         "items": [],
+    }
+
+    insert_block(block)
+
+    mock_insert.assert_called_once_with(block)
+
+
+@pytest.mark.unit
+@patch("medium.publisher.insert_numbered_list")
+def test_insert_block_dispatches_ol(mock_insert):
+    block = {
+        "type": OL,
+        "items": [
+            {
+                "content": "First item",
+                "formats": [],
+            },
+        ],
     }
 
     insert_block(block)

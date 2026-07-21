@@ -1,8 +1,8 @@
 from pathlib import Path
 
-from medium.keyboard import ctrl_alt, press_backtick, wait_for_user, press_enter, ctrl_b, press_home, press_right, shift_right, press_end, ctrl_i, ctrl_k, start_code_block, press_down, press_backspace, type_bullet
+from medium.keyboard import ctrl_alt, press_backtick, wait_for_user, press_enter, ctrl_b, press_home, press_right, shift_right, press_end, ctrl_i, ctrl_k, start_code_block, press_down, press_backspace, type_bullet, type_numbered_item
 from medium.markdown_parser import parse_markdown
-from medium.constants import H1, H2, BOLD, PARAGRAPH, CODE, ITALIC, LINK, QUOTE, UL
+from medium.constants import H1, H2, BOLD, PARAGRAPH, CODE, ITALIC, LINK, QUOTE, UL, OL
 from medium.clipboard import paste
 
 
@@ -28,6 +28,12 @@ def insert_code_block(block):
     start_code_block()
     paste(block["content"])
     press_down()
+    
+
+def insert_paragraph(block):
+    paste(block["content"])
+    format_paragraph(block)
+    press_enter()
 
 
 def insert_unordered_list(block):
@@ -38,12 +44,16 @@ def insert_unordered_list(block):
         press_enter()
 
     press_backspace()
-    
 
-def insert_paragraph(block):
-    paste(block["content"])
-    format_paragraph(block)
-    press_enter()
+
+def insert_numbered_list(block):
+    type_numbered_item()
+    for item in block["items"]:
+        paste(item["content"])
+        format_paragraph(item)
+        press_enter()
+
+    press_backspace()
 
 
 def format_paragraph(block):
@@ -85,6 +95,9 @@ def insert_block(block):
 
     elif block["type"] == UL:
         insert_unordered_list(block)
+
+    elif block["type"] == OL:
+        insert_numbered_list(block)
 
     
 def publish(markdown_file: str):
