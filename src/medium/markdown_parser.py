@@ -1,10 +1,11 @@
 import re
 
-from medium.constants import H1, H2, PARAGRAPH, CODE, QUOTE, UL, OL
+from medium.constants import H1, H2, PARAGRAPH, CODE, QUOTE, UL, OL, IMAGE
 from medium.paragraph_parser import parse_paragraph
 
 
 ORDERED_LIST_PATTERN = re.compile(r"^\d+\. ")
+IMAGE_PATTERN = re.compile(r'!\[(.*?)\]\(([^ )]+)(?:\s+"(.*?)")?\)')
 
 
 def parse_markdown(markdown: str) -> list[dict]:
@@ -102,6 +103,14 @@ def parse_markdown(markdown: str) -> list[dict]:
             })
 
             continue
+
+        elif match := IMAGE_PATTERN.match(text):
+            blocks.append({
+                "type": IMAGE,
+                "alt": match.group(1),
+                "path": match.group(2),
+                "caption": match.group(3) or "",
+            })
 
         else:
             paragraph = parse_paragraph(text)

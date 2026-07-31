@@ -1,8 +1,21 @@
 import pytest
 from unittest.mock import call, patch
 
-from medium.constants import H1, H2, PARAGRAPH, CODE, BOLD, ITALIC, QUOTE, LINK, UL, OL
-from medium.publisher import insert_block, publish, insert_paragraph, insert_link, insert_heading, insert_code_block, insert_quote, insert_unordered_list, insert_numbered_list
+from medium.constants import H1, H2, PARAGRAPH, CODE, BOLD, ITALIC, QUOTE, LINK, UL, OL, IMAGE
+from medium.publisher import (
+    insert_block,
+    publish,
+    insert_paragraph,
+    insert_link,
+    insert_heading,
+    insert_code_block,
+    insert_quote,
+    insert_unordered_list,
+    insert_numbered_list,
+    insert_image,
+    upload_image,
+    insert_image_alt_text
+)
 
 
 # ------------------------------------------------------------------
@@ -405,6 +418,157 @@ def test_insert_numbered_list(mock_paste, mock_type_numbered_item, mock_press_en
 
 
 # ------------------------------------------------------------------
+# Image tests
+# ------------------------------------------------------------------
+
+
+@patch("medium.publisher.press_page_down")
+@patch("medium.publisher.insert_image_alt_text")
+@patch("medium.publisher.insert_image_caption")
+@patch("medium.publisher.upload_image")
+def test_insert_image(
+    mock_upload,
+    mock_caption,
+    mock_alt,
+    mock_page_down,
+):
+    block = {
+        "path": "assets/hero.png",
+        "caption": "Hero caption",
+        "alt": "Hero alt text",
+    }
+
+    insert_image(block)
+
+    mock_upload.assert_called_once_with("assets/hero.png")
+    mock_caption.assert_called_once_with("Hero caption")
+    mock_alt.assert_called_once_with("Hero alt text")
+    mock_page_down.assert_called_once()
+
+
+@patch("medium.publisher.press_page_down")
+@patch("medium.publisher.insert_image_alt_text")
+@patch("medium.publisher.insert_image_caption")
+@patch("medium.publisher.upload_image")
+def test_insert_image_without_caption(
+    mock_upload,
+    mock_caption,
+    mock_alt,
+    mock_page_down,
+):
+    block = {
+        "path": "assets/hero.png",
+        "caption": "",
+        "alt": "Hero alt",
+    }
+
+    insert_image(block)
+
+    mock_upload.assert_called_once()
+    mock_caption.assert_not_called()
+    mock_alt.assert_called_once()
+    mock_page_down.assert_called_once()
+
+
+@patch("medium.publisher.press_page_down")
+@patch("medium.publisher.insert_image_alt_text")
+@patch("medium.publisher.insert_image_caption")
+@patch("medium.publisher.upload_image")
+def test_insert_image_without_alt(
+    mock_upload,
+    mock_caption,
+    mock_alt,
+    mock_page_down,
+):
+    block = {
+        "path": "assets/hero.png",
+        "caption": "Hero caption",
+        "alt": "",
+    }
+
+    insert_image(block)
+
+    mock_upload.assert_called_once()
+    mock_caption.assert_called_once()
+    mock_alt.assert_not_called()
+    mock_page_down.assert_called_once()
+
+
+@patch("medium.publisher.wait_for_ui")
+@patch("medium.publisher.press_enter")
+@patch("medium.publisher.paste")
+@patch("medium.publisher.ctrl_l")
+@patch("medium.publisher.click_camera")
+@patch("medium.publisher.click_plus")
+def test_upload_image(
+    mock_click_plus,
+    mock_click_camera,
+    mock_ctrl_l,
+    mock_paste,
+    mock_press_enter,
+    mock_wait_for_ui,
+):
+    operations = []
+
+    mock_wait_for_ui.side_effect = lambda: operations.append(("wait",))
+    mock_click_plus.side_effect = lambda: operations.append(("plus",))
+    mock_click_camera.side_effect = lambda: operations.append(("camera",))
+    mock_ctrl_l.side_effect = lambda: operations.append(("ctrl_l",))
+    mock_paste.side_effect = lambda path: operations.append(("paste", path))
+    mock_press_enter.side_effect = lambda: operations.append(("enter",))
+
+    upload_image("assets/hero.png")
+
+    assert operations == [
+        ("wait",),
+        ("plus",),
+        ("wait",),
+        ("camera",),
+        ("wait",),
+        ("ctrl_l",),
+        ("paste", "assets/hero.png"),
+        ("enter",),
+        ("wait",),
+    ]
+
+
+@patch("medium.publisher.press_enter")
+@patch("medium.publisher.paste")
+@patch("medium.publisher.click_alt_text")
+@patch("medium.publisher.wait_for_ui")
+@patch("medium.publisher.press_down")
+@patch("medium.publisher.press_up")
+def test_insert_image_alt_text(
+    mock_press_up,
+    mock_press_down,
+    mock_wait_for_ui,
+    mock_click_alt_text,
+    mock_paste,
+    mock_press_enter,
+):
+    operations = []
+
+    mock_press_up.side_effect = lambda: operations.append(("up",))
+    mock_press_down.side_effect = lambda: operations.append(("down",))
+    mock_wait_for_ui.side_effect = lambda: operations.append(("wait",))
+    mock_click_alt_text.side_effect = lambda: operations.append(("alt_text",))
+    mock_paste.side_effect = lambda text: operations.append(("paste", text))
+    mock_press_enter.side_effect = lambda: operations.append(("enter",))
+
+    insert_image_alt_text("Hero alt text")
+
+    assert operations == [
+        ("up",),
+        ("down",),
+        ("wait",),
+        ("alt_text",),
+        ("wait",),
+        ("paste", "Hero alt text"),
+        ("enter",),
+    ]
+
+
+# ------------------------------------------------------------------
 # Dispatchers tests
 # ------------------------------------------------------------------
 
@@ -494,6 +658,20 @@ def test_insert_block_dispatches_ol(mock_insert):
     insert_block(block)
 
     mock_insert.assert_called_once_with(block)
+
+
+@patch("medium.publisher.insert_image")
+def test_insert_block_dispatches_image(mock_insert_image):
+    block = {
+        "type": IMAGE,
+        "path": "assets/hero.png",
+        "caption": "Caption",
+        "alt": "Alt text",
+    }
+
+    insert_block(block)
+
+    mock_insert_image.assert_called_once_with(block)
 
 
 # ------------------------------------------------------------------

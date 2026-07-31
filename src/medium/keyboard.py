@@ -26,9 +26,19 @@ def press_end():
     keyboard.release(Key.end)
 
 
+def press_page_down():
+    keyboard.press(Key.page_down)
+    keyboard.release(Key.page_down)
+
+
 def press_down():
     keyboard.press(Key.down)
     keyboard.release(Key.down)
+
+
+def press_up():
+    keyboard.press(Key.up)
+    keyboard.release(Key.up)
 
 
 def press_backtick():
@@ -103,6 +113,10 @@ def ctrl_i():
 
 def ctrl_k():
     hotkey(Key.ctrl, "k")
+
+    
+def ctrl_l():
+    hotkey(Key.ctrl, "l")
 
 
 def ctrl_alt(number: str):

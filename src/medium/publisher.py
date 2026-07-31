@@ -1,9 +1,35 @@
+from time import sleep
 from pathlib import Path
 
-from medium.keyboard import ctrl_alt, press_backtick, wait_for_user, press_enter, ctrl_b, press_home, press_right, shift_right, press_end, ctrl_i, ctrl_k, start_code_block, press_down, press_backspace, type_bullet, type_numbered_item
+from medium.keyboard import (
+    ctrl_alt,
+    press_backtick,
+    wait_for_user,
+    press_enter,
+    ctrl_b,
+    press_home,
+    press_right,
+    shift_right,
+    press_end,
+    ctrl_i,
+    ctrl_k,
+    start_code_block,
+    press_down,
+    press_up,
+    press_backspace,
+    type_bullet,
+    type_numbered_item,
+    ctrl_l,
+    press_page_down
+)
 from medium.markdown_parser import parse_markdown
-from medium.constants import H1, H2, BOLD, PARAGRAPH, CODE, ITALIC, LINK, QUOTE, UL, OL
+from medium.constants import H1, H2, BOLD, PARAGRAPH, CODE, ITALIC, LINK, QUOTE, UL, OL, IMAGE
 from medium.clipboard import paste
+from medium.vision import click_plus, click_camera, click_alt_text
+
+
+def wait_for_ui():
+    sleep(.5)
 
 
 def insert_heading(block, number):
@@ -56,6 +82,44 @@ def insert_numbered_list(block):
     press_backspace()
 
 
+def upload_image(path):
+    wait_for_ui()
+    click_plus()
+    wait_for_ui()
+    click_camera()
+    wait_for_ui()
+    ctrl_l()
+    paste(path)
+    press_enter()
+    wait_for_ui()
+
+
+def insert_image_caption(caption):
+    paste(caption)
+
+
+def insert_image_alt_text(alt):
+    press_up()
+    press_down()
+    wait_for_ui()
+    click_alt_text()
+    wait_for_ui()
+    paste(alt)
+    press_enter()
+
+
+def insert_image(block):
+    upload_image(block["path"])
+
+    if block["caption"]:
+        insert_image_caption(block["caption"])
+
+    if block["alt"]:
+        insert_image_alt_text(block["alt"])
+
+    press_page_down()
+
+
 def format_paragraph(block):
     for fmt in block["formats"]:
         press_home()
@@ -98,6 +162,9 @@ def insert_block(block):
 
     elif block["type"] == OL:
         insert_numbered_list(block)
+
+    elif block["type"] == IMAGE:
+        insert_image(block)
 
     
 def publish(markdown_file: str):
