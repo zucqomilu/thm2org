@@ -422,7 +422,7 @@ def test_insert_numbered_list(mock_paste, mock_type_numbered_item, mock_press_en
 # ------------------------------------------------------------------
 
 
-@patch("medium.publisher.press_page_down")
+@patch("medium.publisher.ctrl_end")
 @patch("medium.publisher.insert_image_alt_text")
 @patch("medium.publisher.insert_image_caption")
 @patch("medium.publisher.upload_image")
@@ -430,7 +430,7 @@ def test_insert_image(
     mock_upload,
     mock_caption,
     mock_alt,
-    mock_page_down,
+    mock_ctrl_end,
 ):
     block = {
         "path": "assets/hero.png",
@@ -443,10 +443,10 @@ def test_insert_image(
     mock_upload.assert_called_once_with("assets/hero.png")
     mock_caption.assert_called_once_with("Hero caption")
     mock_alt.assert_called_once_with("Hero alt text")
-    mock_page_down.assert_called_once()
+    mock_ctrl_end.assert_called_once()
 
 
-@patch("medium.publisher.press_page_down")
+@patch("medium.publisher.ctrl_end")
 @patch("medium.publisher.insert_image_alt_text")
 @patch("medium.publisher.insert_image_caption")
 @patch("medium.publisher.upload_image")
@@ -454,7 +454,7 @@ def test_insert_image_without_caption(
     mock_upload,
     mock_caption,
     mock_alt,
-    mock_page_down,
+    mock_ctrl_end,
 ):
     block = {
         "path": "assets/hero.png",
@@ -467,10 +467,10 @@ def test_insert_image_without_caption(
     mock_upload.assert_called_once()
     mock_caption.assert_not_called()
     mock_alt.assert_called_once()
-    mock_page_down.assert_called_once()
+    mock_ctrl_end.assert_called_once()
 
 
-@patch("medium.publisher.press_page_down")
+@patch("medium.publisher.ctrl_end")
 @patch("medium.publisher.insert_image_alt_text")
 @patch("medium.publisher.insert_image_caption")
 @patch("medium.publisher.upload_image")
@@ -478,7 +478,7 @@ def test_insert_image_without_alt(
     mock_upload,
     mock_caption,
     mock_alt,
-    mock_page_down,
+    mock_ctrl_end,
 ):
     block = {
         "path": "assets/hero.png",
@@ -491,7 +491,7 @@ def test_insert_image_without_alt(
     mock_upload.assert_called_once()
     mock_caption.assert_called_once()
     mock_alt.assert_not_called()
-    mock_page_down.assert_called_once()
+    mock_ctrl_end.assert_called_once()
 
 
 @patch("medium.publisher.wait_for_ui")

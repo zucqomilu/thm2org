@@ -26,11 +26,6 @@ def press_end():
     keyboard.release(Key.end)
 
 
-def press_page_down():
-    keyboard.press(Key.page_down)
-    keyboard.release(Key.page_down)
-
-
 def press_down():
     keyboard.press(Key.down)
     keyboard.release(Key.down)
@@ -121,3 +116,7 @@ def ctrl_l():
 
 def ctrl_alt(number: str):
     hotkey(Key.ctrl, Key.alt, number)
+
+
+def ctrl_end():
+    hotkey(Key.ctrl, Key.end)

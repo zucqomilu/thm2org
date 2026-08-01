@@ -3,6 +3,7 @@ from pathlib import Path
 
 from medium.keyboard import (
     ctrl_alt,
+    ctrl_end,
     press_backtick,
     wait_for_user,
     press_enter,
@@ -20,7 +21,6 @@ from medium.keyboard import (
     type_bullet,
     type_numbered_item,
     ctrl_l,
-    press_page_down
 )
 from medium.markdown_parser import parse_markdown
 from medium.constants import H1, H2, BOLD, PARAGRAPH, CODE, ITALIC, LINK, QUOTE, UL, OL, IMAGE
@@ -117,7 +117,7 @@ def insert_image(block):
     if block["alt"]:
         insert_image_alt_text(block["alt"])
 
-    press_page_down()
+    ctrl_end()
 
 
 def format_paragraph(block):
@@ -168,10 +168,12 @@ def insert_block(block):
 
     
 def publish(markdown_file: str):
+    markdown_path = Path(markdown_file)
 
-    markdown = Path(markdown_file).read_text(encoding="utf-8")
-
-    blocks = parse_markdown(markdown)
+    blocks = parse_markdown(
+        markdown_path.read_text(encoding="utf-8"),
+        base_dir=markdown_path.parent,
+    )
 
     wait_for_user()
 

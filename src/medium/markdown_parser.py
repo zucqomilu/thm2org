@@ -1,4 +1,5 @@
 import re
+from pathlib import Path
 
 from medium.constants import H1, H2, PARAGRAPH, CODE, QUOTE, UL, OL, IMAGE
 from medium.paragraph_parser import parse_paragraph
@@ -8,7 +9,7 @@ ORDERED_LIST_PATTERN = re.compile(r"^\d+\. ")
 IMAGE_PATTERN = re.compile(r'!\[(.*?)\]\(([^ )]+)(?:\s+"(.*?)")?\)')
 
 
-def parse_markdown(markdown: str) -> list[dict]:
+def parse_markdown(markdown: str, base_dir: Path | None = None) -> list[dict]:
     blocks = []
 
     in_code_block = False
@@ -105,10 +106,15 @@ def parse_markdown(markdown: str) -> list[dict]:
             continue
 
         elif match := IMAGE_PATTERN.match(text):
+            image_path = match.group(2)
+
+            if base_dir is not None:
+                image_path = str((base_dir / image_path).resolve())
+
             blocks.append({
                 "type": IMAGE,
                 "alt": match.group(1),
-                "path": match.group(2),
+                "path":image_path,
                 "caption": match.group(3) or "",
             })
 

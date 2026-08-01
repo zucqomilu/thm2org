@@ -95,7 +95,7 @@ def test_publish_integration(mock_paste, mock_ctrl_alt, mock_press_enter, mock_w
             "image",
             {
                 "type": IMAGE,
-                "path": "assets/hero.png",
+                "path": str(tmp_path / "assets" / "hero.png"),
                 "caption": "Hero caption",
                 "alt": "Hero alt",
             },
