@@ -84,6 +84,19 @@ def shift_right(times=1):
             keyboard.release(Key.right)
 
 
+def press_left(times=1):
+    for _ in range(times):
+        keyboard.press(Key.left)
+        keyboard.release(Key.left)
+
+
+def shift_left(times=1):
+    with keyboard.pressed(Key.shift):
+        for _ in range(times):
+            keyboard.press(Key.left)
+            keyboard.release(Key.left)
+
+
 def hotkey(*keys):
     for key in keys:
         keyboard.press(key)

@@ -8,10 +8,7 @@ from medium.keyboard import (
     wait_for_user,
     press_enter,
     ctrl_b,
-    press_home,
     press_right,
-    shift_right,
-    press_end,
     ctrl_i,
     ctrl_k,
     start_code_block,
@@ -21,6 +18,8 @@ from medium.keyboard import (
     type_bullet,
     type_numbered_item,
     ctrl_l,
+    press_left,
+    shift_left,
 )
 from medium.markdown_parser import parse_markdown
 from medium.constants import H1, H2, BOLD, PARAGRAPH, CODE, ITALIC, LINK, QUOTE, UL, OL, IMAGE
@@ -54,12 +53,6 @@ def insert_code_block(block):
     start_code_block()
     paste(block["content"])
     press_down()
-    
-
-def insert_paragraph(block):
-    paste(block["content"])
-    format_paragraph(block)
-    press_enter()
 
 
 def insert_unordered_list(block):
@@ -120,11 +113,21 @@ def insert_image(block):
     ctrl_end()
 
 
+def insert_paragraph(block):
+    paste(block["content"])
+    format_paragraph(block)
+    press_enter()
+
+
 def format_paragraph(block):
-    for fmt in block["formats"]:
-        press_home()
-        press_right(fmt["start"])
-        shift_right(fmt["end"] - fmt["start"])
+    paragraph_length = len(block["content"])
+
+    for fmt in reversed(block["formats"]):
+        chars_after = paragraph_length - fmt["end"]
+        selection_length = fmt["end"] - fmt["start"]
+
+        press_left(chars_after)
+        shift_left(selection_length)
 
         if fmt["type"] == BOLD:
             ctrl_b()
@@ -138,7 +141,8 @@ def format_paragraph(block):
         elif fmt["type"] == LINK:
             insert_link(fmt["url"])
 
-    press_end()
+        press_right(chars_after + 1)
+        wait_for_ui()
 
 
 def insert_block(block):

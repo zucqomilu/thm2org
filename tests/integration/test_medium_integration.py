@@ -10,17 +10,16 @@ from medium.constants import IMAGE
 @patch("medium.publisher.type_numbered_item")
 @patch("medium.publisher.type_bullet")
 @patch("medium.publisher.press_backspace")
-@patch("medium.publisher.press_home")
 @patch("medium.publisher.press_right")
-@patch("medium.publisher.shift_right")
-@patch("medium.publisher.press_end")
+@patch("medium.publisher.press_left")
+@patch("medium.publisher.shift_left")
 @patch("medium.publisher.wait_for_user")
 @patch("medium.publisher.press_enter")
 @patch("medium.publisher.ctrl_alt")
 @patch("medium.publisher.paste")
-def test_publish_integration(mock_paste, mock_ctrl_alt, mock_press_enter, mock_wait_for_user, mock_press_end, mock_shift_right,
-                             mock_press_right, mock_press_home, mock_press_backspace, mock_type_bullet, mock_type_numbered_item, mock_insert_image, tmp_path):
-    _ = mock_press_end, mock_shift_right, mock_press_right, mock_press_home
+def test_publish_integration(mock_paste, mock_ctrl_alt, mock_press_enter, mock_wait_for_user, mock_shift_left, mock_press_left,
+                             mock_press_right, mock_press_backspace, mock_type_bullet, mock_type_numbered_item, mock_insert_image, tmp_path):
+    _ = mock_shift_left, mock_press_right, mock_press_left  # Unused mocks
     markdown = tmp_path / "article.md"
 
     markdown.write_text(
