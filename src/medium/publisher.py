@@ -20,11 +20,12 @@ from medium.keyboard import (
     ctrl_l,
     press_left,
     shift_left,
+    ctrl_home,
 )
 from medium.markdown_parser import parse_markdown
 from medium.constants import H1, H2, BOLD, PARAGRAPH, CODE, ITALIC, LINK, QUOTE, UL, OL, IMAGE
 from medium.clipboard import paste
-from medium.vision import click_plus, click_camera, click_alt_text
+from medium.vision import click_plus, click_camera, click_alt_text, click_code_language, click_none
 
 
 def wait_for_ui():
@@ -49,9 +50,18 @@ def insert_link(url):
     press_enter()
 
 
+def set_code_language_none():
+    wait_for_ui()
+    click_code_language()
+    wait_for_ui()
+    click_none()
+    wait_for_ui()
+
+
 def insert_code_block(block):
     start_code_block()
     paste(block["content"])
+    set_code_language_none()
     press_down()
 
 
@@ -91,10 +101,15 @@ def insert_image_caption(caption):
     paste(caption)
 
 
-def insert_image_alt_text(alt):
+def focus_uploaded_image():
+    ctrl_home()
     press_up()
     press_down()
     wait_for_ui()
+
+
+def insert_image_alt_text(alt):
+    focus_uploaded_image()
     click_alt_text()
     wait_for_ui()
     paste(alt)

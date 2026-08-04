@@ -133,3 +133,7 @@ def ctrl_alt(number: str):
 
 def ctrl_end():
     hotkey(Key.ctrl, Key.end)
+
+
+def ctrl_home():
+    hotkey(Key.ctrl, Key.home)

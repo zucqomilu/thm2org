@@ -5,7 +5,7 @@ import numpy as np
 from pathlib import Path
 from mss import mss
 from pynput.mouse import Button, Controller
-from medium.constants import PLUS_TEMPLATE, CAMERA_TEMPLATE, ALT_TEXT_TEMPLATE
+from medium.constants import PLUS_TEMPLATE, CAMERA_TEMPLATE, ALT_TEXT_TEMPLATE, CODE_LANGUAGE_TEMPLATE, NONE_TEMPLATE
 
 
 mouse = Controller()
@@ -21,6 +21,14 @@ def click_camera():
 
 def click_alt_text():
     click_image(ALT_TEXT_TEMPLATE)
+
+
+def click_code_language():
+    click_image(CODE_LANGUAGE_TEMPLATE)
+
+
+def click_none():
+    click_image(NONE_TEMPLATE)
 
 
 def click_image(template_path: Path,
