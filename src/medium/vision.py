@@ -28,7 +28,7 @@ def click_code_language():
 
 
 def click_none():
-    click_image(NONE_TEMPLATE)
+    click_image(NONE_TEMPLATE, threshold=0.8)
 
 
 def click_image(template_path: Path,
@@ -73,5 +73,5 @@ def click_image(template_path: Path,
 
     raise RuntimeError(
         f"Could not find '{template_path}' "
-        f"(best confidence={max_val:.2f})"
+        f"(best confidence={max_val:.2f}, threshold={threshold:.2f})"
     )
