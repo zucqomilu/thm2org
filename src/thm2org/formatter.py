@@ -33,12 +33,14 @@ def format_output(room: RoomDict) -> str:
     lines.append("")
 
     lines.append("* Introduction")
-    lines.append(f'Welcome to my walkthrough of the room "{room_name}"!')
+    lines.append(f'Welcome to my walkthrough of the room *{room_name}*!')
+    lines.append("")
+    lines.append("In my previous article, I provided a detailed walkthrough of the room *PREVIOUS_ROOM_NAME*.")
     lines.append("")
     lines.append("In this room, we explore core concepts and complete practical exercises.")
     lines.append("")
 
-    lines.append("#+CAPTION: The official room banner for PREVIOUS_ROOM_NAME. Image Credit: TryHackMe.")
+    lines.append("#+CAPTION: The official room banner for *PREVIOUS_ROOM_NAME*. Image Credit: TryHackMe.")
     lines.append("#+ATTR_MARKDOWN: :alt ALT_TEXT_HERE")
     lines.append("")
 
