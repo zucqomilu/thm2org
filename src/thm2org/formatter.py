@@ -69,10 +69,6 @@ def format_output(room: RoomDict) -> str:
 
         lines.append(f"* Task {i}: {task.get('title', '')}")
 
-        for image in task.get("local_images", []):
-            lines.append(f"[[file:{image}]]")
-            lines.append("")
-            
         desc = task.get("description", "")
         if desc:
             lines.append(desc)

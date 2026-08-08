@@ -60,9 +60,10 @@ def test_insert_h2(mock_paste, mock_ctrl_alt, mock_press_enter):
 
 @pytest.mark.unit
 @patch("medium.publisher.press_enter")
+@patch("medium.publisher.format_paragraph")
 @patch("medium.publisher.ctrl_alt")
 @patch("medium.publisher.paste")
-def test_insert_block_paragraph(mock_paste, mock_ctrl_alt, mock_press_enter):
+def test_insert_block_paragraph(mock_paste, mock_ctrl_alt, mock_format_paragraph, mock_press_enter):
     insert_paragraph({
         "type": PARAGRAPH,
         "content": "Paragraph",
@@ -71,18 +72,22 @@ def test_insert_block_paragraph(mock_paste, mock_ctrl_alt, mock_press_enter):
     
     mock_paste.assert_called_once_with("Paragraph")
     mock_ctrl_alt.assert_not_called()
+    mock_format_paragraph.assert_called_once_with({
+        "type": PARAGRAPH,
+        "content": "Paragraph",
+        "formats": [],
+    })
     mock_press_enter.assert_called_once()
 
 
 @pytest.mark.unit
-@patch("medium.publisher.wait_for_ui")
 @patch("medium.publisher.press_enter")
-@patch("medium.publisher.press_right")
+@patch("medium.publisher.ctrl_end")
 @patch("medium.publisher.press_backtick")
 @patch("medium.publisher.shift_left")
 @patch("medium.publisher.press_left")
 @patch("medium.publisher.paste")
-def test_insert_paragraph_code(mock_paste, mock_press_left, mock_shift_left, mock_press_backtick, mock_press_right, mock_press_enter, mock_wait_for_ui):
+def test_insert_paragraph_code(mock_paste, mock_press_left, mock_shift_left, mock_press_backtick, mock_ctrl_end, mock_press_enter):
     insert_paragraph({
         "type": PARAGRAPH,
         "content": "Use nmap.",
@@ -97,25 +102,23 @@ def test_insert_paragraph_code(mock_paste, mock_press_left, mock_shift_left, moc
 
     mock_paste.assert_called_once_with("Use nmap.")
 
-    mock_press_left.assert_called_once()
+    mock_press_left.assert_called()
     mock_shift_left.assert_called_once_with(4)
     mock_press_backtick.assert_called_once()
-    mock_press_right.assert_called_once()
+    mock_ctrl_end.assert_called_once()
     mock_press_enter.assert_called_once()
-    mock_wait_for_ui.assert_called_once()
 
 
 @pytest.mark.unit
-@patch("medium.publisher.wait_for_ui")
 @patch("medium.publisher.press_enter")
 @patch("medium.publisher.press_backtick")
 @patch("medium.publisher.ctrl_b")
 @patch("medium.publisher.ctrl_i")
 @patch("medium.publisher.shift_left")
-@patch("medium.publisher.press_right")
+@patch("medium.publisher.ctrl_end")
 @patch("medium.publisher.press_left")
 @patch("medium.publisher.paste")
-def test_insert_paragraph_multiple_formats(mock_paste, mock_press_left, mock_press_right, mock_shift_left, mock_ctrl_b, mock_ctrl_i, mock_press_backtick, mock_press_enter, mock_wait_for_ui):
+def test_insert_paragraph_multiple_formats(mock_paste, mock_press_left, mock_ctrl_end, mock_shift_left, mock_ctrl_b, mock_ctrl_i, mock_press_backtick, mock_press_enter):
     insert_paragraph({
         "type": PARAGRAPH,
         "content": "bold italic code",
@@ -139,14 +142,13 @@ def test_insert_paragraph_multiple_formats(mock_paste, mock_press_left, mock_pre
     })
 
     mock_paste.assert_called_once_with("bold italic code")
-    assert mock_press_left.call_args_list == [call(0), call(5), call(12)]
-    assert mock_press_right.call_args_list == [call(1), call(6), call(13)]
+    assert mock_press_left.call_args_list == [call(0), call(), call(1), call(), call(1), call()]
     assert mock_shift_left.call_args_list == [call(4), call(6), call(4)]
     mock_press_backtick.assert_called_once()
     mock_ctrl_i.assert_called_once()
     mock_ctrl_b.assert_called_once()
+    mock_ctrl_end.assert_called_once()
     mock_press_enter.assert_called_once()
-    mock_wait_for_ui.assert_called()
 
 
 @pytest.mark.unit
@@ -157,11 +159,11 @@ def test_insert_paragraph_multiple_formats(mock_paste, mock_press_left, mock_pre
 @patch("medium.publisher.ctrl_i")
 @patch("medium.publisher.ctrl_b")
 @patch("medium.publisher.shift_left")
-@patch("medium.publisher.press_right")
+@patch("medium.publisher.ctrl_end")
 @patch("medium.publisher.press_left")
 @patch("medium.publisher.paste")
-def test_insert_paragraph_format_order(mock_paste, mock_press_left, mock_press_right, mock_shift_left, mock_ctrl_b, mock_ctrl_i, mock_press_backtick, mock_insert_link, mock_press_enter, mock_wait_for_ui):
-    _ = mock_paste, mock_press_left, mock_press_right, mock_shift_left, mock_press_enter, mock_wait_for_ui
+def test_insert_paragraph_format_order(mock_paste, mock_press_left, mock_ctrl_end, mock_shift_left, mock_ctrl_b, mock_ctrl_i, mock_press_backtick, mock_insert_link, mock_press_enter, mock_wait_for_ui):
+    _ = mock_paste, mock_press_left, mock_ctrl_end, mock_shift_left, mock_press_enter, mock_wait_for_ui
     block = {
         "type": PARAGRAPH,
         "content": "bold code italic link",
@@ -208,14 +210,13 @@ def test_insert_paragraph_format_order(mock_paste, mock_press_left, mock_press_r
 
 
 @pytest.mark.unit
-@patch("medium.publisher.wait_for_ui")
 @patch("medium.publisher.press_enter")
 @patch("medium.publisher.ctrl_i")
 @patch("medium.publisher.shift_left")
-@patch("medium.publisher.press_right")
+@patch("medium.publisher.ctrl_end")
 @patch("medium.publisher.press_left")
 @patch("medium.publisher.paste")
-def test_insert_paragraph_italic(mock_paste, mock_press_left, mock_press_right, mock_shift_left, mock_ctrl_i, mock_press_enter, mock_wait_for_ui):
+def test_insert_paragraph_italic(mock_paste, mock_press_left, mock_ctrl_end, mock_shift_left, mock_ctrl_i, mock_press_enter):
     insert_paragraph({
         "type": PARAGRAPH,
         "content": "This is italic.",
@@ -229,23 +230,21 @@ def test_insert_paragraph_italic(mock_paste, mock_press_left, mock_press_right, 
     })
 
     mock_paste.assert_called_once_with("This is italic.")
-    mock_press_left.assert_called_once()
+    mock_press_left.assert_called()
     mock_shift_left.assert_called_once_with(6)
     mock_ctrl_i.assert_called_once()
-    mock_press_right.assert_called_once_with(2)
+    mock_ctrl_end.assert_called_once()
     mock_press_enter.assert_called_once()
-    mock_wait_for_ui.assert_called_once()
 
 
 @pytest.mark.unit
-@patch("medium.publisher.wait_for_ui")
 @patch("medium.publisher.press_enter")
 @patch("medium.publisher.insert_link")
 @patch("medium.publisher.paste")
-@patch("medium.publisher.press_right")
+@patch("medium.publisher.ctrl_end")
 @patch("medium.publisher.shift_left")
 @patch("medium.publisher.press_left")
-def test_insert_paragraph_link(mock_press_left, mock_shift_left, mock_press_right, mock_paste, mock_insert_link, mock_press_enter, mock_wait_for_ui):
+def test_insert_paragraph_link(mock_press_left, mock_shift_left, mock_ctrl_end, mock_paste, mock_insert_link, mock_press_enter):
     insert_paragraph({
         "type": PARAGRAPH,
         "content": "Visit TryHackMe.",
@@ -260,12 +259,11 @@ def test_insert_paragraph_link(mock_press_left, mock_shift_left, mock_press_righ
     })
 
     mock_paste.assert_called_once_with("Visit TryHackMe.")
-    mock_press_left.assert_called_once()
+    mock_press_left.assert_called()
     mock_shift_left.assert_called_once_with(9)
     mock_insert_link.assert_called_once_with("https://tryhackme.com")
-    mock_press_right.assert_called_once()
+    mock_ctrl_end.assert_called_once()
     mock_press_enter.assert_called_once()
-    mock_wait_for_ui.assert_called_once()
 
 
 # ------------------------------------------------------------------
@@ -310,11 +308,12 @@ def test_insert_quote(mock_paste, mock_ctrl_alt, mock_press_enter):
 
 
 @pytest.mark.unit
+@patch("medium.publisher.set_code_language_none")
 @patch("medium.publisher.press_down")
 @patch("medium.publisher.press_enter")
 @patch("medium.publisher.paste")
 @patch("medium.publisher.start_code_block")
-def test_insert_code_block(mock_start, mock_paste, mock_press_enter, mock_press_down):
+def test_insert_code_block(mock_start, mock_paste, mock_press_enter, mock_press_down, mock_set_code_language):
     insert_code_block({
         "type": CODE,
         "content": 'print("Hello")',
@@ -322,6 +321,7 @@ def test_insert_code_block(mock_start, mock_paste, mock_press_enter, mock_press_
 
     mock_start.assert_called_once()
     mock_paste.assert_called_once_with('print("Hello")')
+    mock_set_code_language.assert_called_once()
     mock_press_down.assert_called_once()
     mock_press_enter.assert_not_called()
 
@@ -535,11 +535,9 @@ def test_upload_image(
 @patch("medium.publisher.paste")
 @patch("medium.publisher.click_alt_text")
 @patch("medium.publisher.wait_for_ui")
-@patch("medium.publisher.press_down")
-@patch("medium.publisher.press_up")
+@patch("medium.publisher.focus_uploaded_image")
 def test_insert_image_alt_text(
-    mock_press_up,
-    mock_press_down,
+    mock_focus_uploaded_image,
     mock_wait_for_ui,
     mock_click_alt_text,
     mock_paste,
@@ -547,8 +545,7 @@ def test_insert_image_alt_text(
 ):
     operations = []
 
-    mock_press_up.side_effect = lambda: operations.append(("up",))
-    mock_press_down.side_effect = lambda: operations.append(("down",))
+    mock_focus_uploaded_image.side_effect = lambda: None
     mock_wait_for_ui.side_effect = lambda: operations.append(("wait",))
     mock_click_alt_text.side_effect = lambda: operations.append(("alt_text",))
     mock_paste.side_effect = lambda text: operations.append(("paste", text))
@@ -557,9 +554,6 @@ def test_insert_image_alt_text(
     insert_image_alt_text("Hero alt text")
 
     assert operations == [
-        ("up",),
-        ("down",),
-        ("wait",),
         ("alt_text",),
         ("wait",),
         ("paste", "Hero alt text"),

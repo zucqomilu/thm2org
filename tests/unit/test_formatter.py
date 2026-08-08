@@ -307,37 +307,3 @@ def test_format_output_logs_completion(mock_logger):
         "Finished formatting room: %s",
         "Test Room"
     )
-
-
-@pytest.mark.unit
-def test_format_output_includes_task_images():
-    parsed: RoomDict = {
-        "room_name": "Test Room",
-        "tasks": [
-            {
-                "title": "Task One",
-                "description": "Task description",
-                "questions": [],
-                "images": [
-                    "https://example.com/image1.png",
-                    "https://example.com/image2.png",
-                ],
-                "local_images": [
-                    "assets/tasks/task1_img1.png",
-                    "assets/tasks/task1_img2.png",
-                ]
-            }
-        ],
-        "path": None,
-        "topic": None,
-        "difficulty": None,
-        "summary": "",
-        "code": "",
-        "hero_image": "",
-        "icon": "",
-    }
-
-    result = format_output(parsed)
-
-    assert "[[file:assets/tasks/task1_img1.png]]" in result
-    assert "[[file:assets/tasks/task1_img2.png]]" in result

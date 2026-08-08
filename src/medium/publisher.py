@@ -8,7 +8,6 @@ from medium.keyboard import (
     wait_for_user,
     press_enter,
     ctrl_b,
-    press_right,
     ctrl_i,
     ctrl_k,
     start_code_block,
@@ -135,30 +134,32 @@ def insert_paragraph(block):
 
 
 def format_paragraph(block):
-    paragraph_length = len(block["content"])
+    cursor = len(block["content"])
 
     for fmt in reversed(block["formats"]):
-        chars_after = paragraph_length - fmt["end"]
-        selection_length = fmt["end"] - fmt["start"]
+        distance = cursor - fmt["end"]
+        selection = fmt["end"] - fmt["start"]
 
-        press_left(chars_after)
-        shift_left(selection_length)
+        press_left(distance)
+        shift_left(selection)
 
         if fmt["type"] == BOLD:
             ctrl_b()
-
-        elif fmt["type"] == CODE:
-            press_backtick()
-
+            press_left()
         elif fmt["type"] == ITALIC:
             ctrl_i()
-
+            press_left()
+        elif fmt["type"] == CODE:
+            press_backtick()
+            press_left()
         elif fmt["type"] == LINK:
             insert_link(fmt["url"])
+            press_left(selection)
 
-        press_right(chars_after + 1)
-        wait_for_ui()
+        cursor = fmt["start"]
 
+    ctrl_end()
+        
 
 def insert_block(block):
     if block["type"] == H1:
