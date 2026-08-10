@@ -215,7 +215,7 @@ def test_room_data_invalid_when_submission_not_string():
 @pytest.mark.unit
 @patch("builtins.input", return_value="")
 @patch("thm2org.auth.sync_playwright")
-def test_save_login_state(mock_playwright, _):
+def test_save_login_state(mock_playwright, _, tmp_path):
     mock_page = MagicMock()
     mock_context = MagicMock()
     mock_browser = MagicMock()
@@ -228,7 +228,9 @@ def test_save_login_state(mock_playwright, _):
 
     mock_playwright.return_value.__enter__.return_value = mock_p
 
-    save_login_state("test.json")
+    storage_path = tmp_path / "test.json"
+
+    save_login_state(path=storage_path)
 
     mock_p.chromium.launch.assert_called_once_with(channel='chrome', headless=False)
     mock_page.goto.assert_called_once_with(
@@ -236,7 +238,7 @@ def test_save_login_state(mock_playwright, _):
     )
 
     mock_context.storage_state.assert_called_once_with(
-        path="test.json"
+        path=storage_path
     )
 
     mock_browser.close.assert_called_once()

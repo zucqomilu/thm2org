@@ -3,6 +3,7 @@ from thm2org.extractor import extract_room, fetch_room_data, extract_room_tasks,
 from thm2org.auth import is_valid_room_data, is_valid_url
 from unittest.mock import patch, MagicMock
 from thm2org.extractor import collect_responses
+from thm2org.config import STORAGE_STATE
 
 
 @pytest.fixture
@@ -472,9 +473,9 @@ def test_extract_room_details_ignores_bad_status():
     assert result == {}
 
 
-@patch("thm2org.extractor.sync_playwright")
-@patch("thm2org.extractor.os.path.exists")
 @pytest.mark.unit
+@patch("thm2org.extractor.sync_playwright")
+@patch("thm2org.extractor.Path.exists")
 def test_collect_responses(mock_exists, mock_playwright):
     mock_exists.return_value = False
 
@@ -523,9 +524,9 @@ def test_collect_responses(mock_exists, mock_playwright):
     mock_browser.close.assert_called_once()
 
 
-@patch("thm2org.extractor.sync_playwright")
-@patch("thm2org.extractor.os.path.exists")
 @pytest.mark.unit
+@patch("thm2org.extractor.sync_playwright")
+@patch("thm2org.extractor.Path.exists")
 def test_collect_responses_handles_bad_json(
     mock_exists,
     mock_playwright
@@ -569,9 +570,9 @@ def test_collect_responses_handles_bad_json(
     assert result == []
 
 
-@patch("thm2org.extractor.sync_playwright")
-@patch("thm2org.extractor.os.path.exists")
 @pytest.mark.unit
+@patch("thm2org.extractor.sync_playwright")
+@patch("thm2org.extractor.Path.exists")
 def test_collect_responses_uses_storage_state(
     mock_exists,
     mock_playwright
@@ -596,7 +597,7 @@ def test_collect_responses_uses_storage_state(
     )
 
     mock_browser.new_context.assert_called_once_with(
-        storage_state="storage_state.json"
+        storage_state=STORAGE_STATE
     )
 
 
