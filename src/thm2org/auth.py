@@ -81,6 +81,8 @@ def is_session_valid(responses: list) -> bool:
 
 
 def save_login_state(path: Path = STORAGE_STATE):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    
     try:
         with sync_playwright() as p:
             logger.info("Starting TryHackMe login flow")

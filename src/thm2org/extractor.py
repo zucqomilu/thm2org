@@ -1,4 +1,3 @@
-import os
 import logging
 import json
 from pathlib import Path
@@ -38,7 +37,7 @@ def collect_responses(url: str, headless: bool) -> list:
 
         context = (
             browser.new_context(storage_state=STORAGE_STATE)
-            if os.path.exists(STORAGE_STATE)
+            if STORAGE_STATE.exists()
             else browser.new_context()
         )
 
