@@ -1,6 +1,7 @@
+import re
 import logging
 import typer
-from urllib.parse import urlparse
+
 from thm2org.core import process_room
 from thm2org.auth import save_login_state
 from medium.publisher import publish
@@ -11,23 +12,23 @@ logger = logging.getLogger(__name__)
 app = typer.Typer()
 
 
-def is_valid_url(url: str) -> bool:
-    parsed = urlparse(url)
-    return parsed.scheme in ("http", "https") and parsed.netloc != ""
+def is_valid_room_name(room: str) -> bool:
+    return bool(re.fullmatch(r"[A-Za-z0-9_-]+", room))
 
 
 @app.command(help="Process a TryHackMe room and convert it to output format.")
 def run(
-    url: str = typer.Argument(..., help="TryHackMe room URL"),
+    room: str = typer.Argument(..., help="TryHackMe room URL"),
     output: str = typer.Option(None, "--output", "-o"),
     headless: bool = typer.Option(False, "--headless"),
     debug: bool = typer.Option(False, "--debug"),
 ):
-    
-    if not is_valid_url(url):
-        logger.warning("Invalid URL supplied: %s", url)
-        typer.echo("Invalid URL")
+    if not is_valid_room_name(room):
+        logger.warning("Invalid room name supplied: %s", room)
+        typer.echo("Invalid room name")
         raise typer.Exit(code=1)
+
+    url = f"https://tryhackme.com/room/{room}"
 
     try:
         logger.info("Processing room url=%s output=%s headless=%s debug=%s", url, output, headless, debug)
@@ -46,7 +47,8 @@ def run(
         logger.exception("Unexpected application error")
         typer.echo(f"Error: {e}")
         raise typer.Exit(code=1)
-    
+
+    typer.echo(f"Room: {room}")
     typer.echo(f"URL: {url}")
     typer.echo(f"Output: {output}")
     typer.echo(f"Headless: {headless}")

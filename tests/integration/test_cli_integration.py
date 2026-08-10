@@ -8,10 +8,10 @@ runner = CliRunner()
 
 @pytest.mark.integration
 def test_run_invalid_url():
-    result = runner.invoke(app, ["run", "not-a-url"])
+    result = runner.invoke(app, ["run", "https://tryhackme.com/room/test"])
 
     assert result.exit_code == 1
-    assert "Invalid URL" in result.stdout
+    assert "Invalid room name" in result.stdout
 
 
 @pytest.mark.integration
@@ -33,7 +33,7 @@ def test_run_calls_process_room(monkeypatch):
         app,
         [
             "run",
-            "https://tryhackme.com/room/test",
+            "test",
             "--output",
             "notes",
             "--headless",
@@ -62,7 +62,7 @@ def test_run_session_expired(monkeypatch):
         mock_process_room,
     )
 
-    result = runner.invoke(app, ["run", "https://tryhackme.com/room/test"])
+    result = runner.invoke(app, ["run", "test"])
 
     assert result.exit_code == 1
     assert "Authentication failed. Run `thm2org login` to re-authenticate." in result.stdout
@@ -79,7 +79,7 @@ def test_run_runtime_error(monkeypatch):
         mock_process_room,
     )
 
-    result = runner.invoke(app, ["run", "https://tryhackme.com/room/test"])
+    result = runner.invoke(app, ["run", "test"])
 
     assert result.exit_code == 1
     assert "Error: Something broke" in result.stdout
@@ -96,7 +96,7 @@ def test_run_generic_exception(monkeypatch):
         mock_process_room,
     )
 
-    result = runner.invoke(app, ["run", "https://tryhackme.com/room/test"])
+    result = runner.invoke(app, ["run", "test"])
 
     assert result.exit_code == 1
     assert "Error: Boom" in result.stdout
@@ -152,7 +152,7 @@ def test_run_command_creates_output_file(
         app,
         [
             "run",
-            "https://tryhackme.com/room/test",
+            "test",
             "--output",
             str(tmp_path),
         ],

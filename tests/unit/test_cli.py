@@ -14,25 +14,25 @@ def mock_process():
 
 
 @pytest.mark.unit
-def test_cli_accepts_valid_url(mock_process):
+def test_cli_accepts_valid_room_name(mock_process):
     assert mock_process is not None
-    result = runner.invoke(app, ["run", "https://tryhackme.com/room/testroom"])
+    result = runner.invoke(app, ["run", "testroom"])
 
     assert result.exit_code == 0
 
 
 @pytest.mark.unit
-def test_cli_rejects_invalid_url():
-    result = runner.invoke(app, ["run", "invalid-url"])
+def test_cli_rejects_invalid_room_name():
+    result = runner.invoke(app, ["run", "https://invalid-url"])
     
     assert result.exit_code != 0
-    assert "Invalid URL" in result.output
+    assert "Invalid room name" in result.output
 
 
 @pytest.mark.unit
 def test_cli_output_argument(mock_process):
     assert mock_process is not None
-    result = runner.invoke(app, ["run", "https://tryhackme.com/room/testroom", "--output", "file.org"])
+    result = runner.invoke(app, ["run", "testroom", "--output", "file.org"])
 
     assert result.exit_code == 0
 
@@ -40,14 +40,14 @@ def test_cli_output_argument(mock_process):
 @pytest.mark.unit
 def test_cli_headless_argument(mock_process):
     assert mock_process is not None
-    result = runner.invoke(app, ["run", "https://tryhackme.com/room/testroom", "--headless"])
+    result = runner.invoke(app, ["run", "testroom", "--headless"])
 
     assert result.exit_code == 0
 
 
 @pytest.mark.unit
 def test_cli_calls_main_logic(mock_process):
-    result = runner.invoke(app, ["run", "https://tryhackme.com/room/testroom"])
+    result = runner.invoke(app, ["run", "testroom"])
 
     assert result.exit_code == 0
     mock_process.assert_called_once()
@@ -59,7 +59,7 @@ def test_cli_calls_process_room_with_correct_args(mock_process):
         app,
         [
             "run",
-            "https://tryhackme.com/room/testroom",
+            "testroom",
             "--output", "file.org",
             "--headless"
         ]
@@ -78,7 +78,7 @@ def test_cli_calls_process_room_with_correct_args(mock_process):
 @pytest.mark.unit
 def test_cli_handles_exception():
     with patch("thm2org.cli.process_room", side_effect=Exception("Boom")):
-        result = runner.invoke(app, ["run", "https://tryhackme.com/room/testroom"])
+        result = runner.invoke(app, ["run", "testroom"])
 
         assert result.exit_code != 0
         assert "Error: Boom" in result.output
@@ -86,7 +86,7 @@ def test_cli_handles_exception():
 
 @pytest.mark.unit
 def test_cli_default_values(mock_process):
-    result = runner.invoke(app, ["run", "https://tryhackme.com/room/testroom"])
+    result = runner.invoke(app, ["run", "testroom"])
 
     assert result.exit_code == 0
 
@@ -100,7 +100,7 @@ def test_cli_default_values(mock_process):
         
 @pytest.mark.unit
 def test_cli_debug_flag(mock_process):
-    result = runner.invoke(app, ["run", "https://tryhackme.com/room/testroom", "--debug"])
+    result = runner.invoke(app, ["run", "testroom", "--debug"])
 
     assert result.exit_code == 0
 
@@ -123,7 +123,7 @@ def test_cli_help():
 @pytest.mark.unit
 def test_cli_shows_auth_error():
     with patch("thm2org.cli.process_room", side_effect=RuntimeError("Session expired or invalid")):
-        result = runner.invoke(app, ["run", "https://tryhackme.com/room/testroom"])
+        result = runner.invoke(app, ["run", "testroom"])
 
         assert result.exit_code != 0
         assert "Authentication failed" in result.output
@@ -159,10 +159,7 @@ def test_cli_login_help():
 def test_run_handles_generic_exception(mock_process):
     mock_process.side_effect = Exception("boom")
 
-    result = runner.invoke(
-        app,
-        ["run", "https://tryhackme.com/room/test"]
-    )
+    result = runner.invoke(app, ["run", "test"])
 
     assert result.exit_code == 1
     assert "Error: boom" in result.output
@@ -173,7 +170,7 @@ def test_run_handles_generic_exception(mock_process):
 def test_run_handles_runtime_error(mock_process):
     mock_process.side_effect = RuntimeError("Something failed")
 
-    result = runner.invoke(app, ["run", "https://tryhackme.com/room/test"])
+    result = runner.invoke(app, ["run", "test"])
 
     assert result.exit_code == 1
     assert "Error: Something failed" in result.output
@@ -184,7 +181,7 @@ def test_run_handles_runtime_error(mock_process):
 def test_cli_authentication_failure(mock_process):
     mock_process.side_effect = RuntimeError("Session expired")
 
-    result = runner.invoke(app, ["run", "https://tryhackme.com/room/test"])
+    result = runner.invoke(app, ["run", "test"])
 
     assert result.exit_code == 1
 
@@ -196,7 +193,7 @@ def test_cli_authentication_failure(mock_process):
 def test_cli_handles_unknown_error(mock_process):
     mock_process.side_effect = Exception("boom")
 
-    result = runner.invoke(app, ["run", "https://tryhackme.com/room/test"])
+    result = runner.invoke(app, ["run", "test"])
 
     assert result.exit_code == 1
     assert "Error: boom" in result.output
@@ -206,7 +203,7 @@ def test_cli_handles_unknown_error(mock_process):
 @patch("thm2org.cli.logger")
 @patch("thm2org.cli.process_room")
 def test_run_logs_start(_, mock_logger):
-    result = runner.invoke(app, ["run", "https://tryhackme.com/room/test"])
+    result = runner.invoke(app, ["run", "test"])
 
     assert result.exit_code == 0
 
@@ -225,7 +222,7 @@ def test_run_logs_start(_, mock_logger):
 def test_run_logs_auth_failure(mock_process, mock_logger):
     mock_process.side_effect = RuntimeError("Session expired")
 
-    result = runner.invoke(app, ["run", "https://tryhackme.com/room/test"])
+    result = runner.invoke(app, ["run", "test"])
 
     assert result.exit_code == 1
 
@@ -240,7 +237,7 @@ def test_run_logs_auth_failure(mock_process, mock_logger):
 def test_run_logs_generic_runtime_error(mock_process, mock_logger):
     mock_process.side_effect = RuntimeError("Something failed")
 
-    result = runner.invoke(app, ["run", "https://tryhackme.com/room/test"])
+    result = runner.invoke(app, ["run", "test"])
 
     assert result.exit_code == 1
 
@@ -256,7 +253,7 @@ def test_run_logs_generic_runtime_error(mock_process, mock_logger):
 def test_run_logs_unexpected_exception(mock_process, mock_logger):
     mock_process.side_effect = Exception("boom")
 
-    result = runner.invoke(app, ["run", "https://tryhackme.com/room/test"])
+    result = runner.invoke(app, ["run", "test"])
 
     assert result.exit_code == 1
 
