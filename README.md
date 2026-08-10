@@ -1,22 +1,29 @@
 # thm2org
 
-Convert TryHackMe rooms into structured Org-mode notes with embedded images.
+Convert TryHackMe rooms into structured Org-mode notes.
 
-`thm2org` extracts room content from TryHackMe using Playwright, parses room data, downloads images, and generates clean Org-mode files for note-taking or knowledge management.
+`thm2org` extracts room content from TryHackMe using Playwright, parses room data, downloads room assets, and generates clean Org-mode files for note-taking, knowledge management, and article writing.
 
 ---
 
 ## Features
 
-* Extract room metadata (title, summary, difficulty)
+* Extract room metadata
+  * Room name
+  * Summary
+  * Difficulty
+  * Topic
 * Extract tasks and questions
+* Extract question answers and hints
 * Download room assets
-
   * Hero image
   * Room icon
   * Task images
 * Generate clean Org-mode output
-* Preserve task structure and media locally
+* Preserve task structure
+* Format answers as code blocks
+* Store authenticated Playwright sessions independently of the working directory
+* Generate Markdown from Org-mode notes for further processing
 
 ---
 
@@ -36,13 +43,13 @@ python -m venv .venv
 source .venv/bin/activate
 ```
 
-Install dependencies:
+Install the project:
 
 ```bash
 pip install -e .
 ```
 
-Install Playwright browser:
+Install the Playwright Chrome browser:
 
 ```bash
 playwright install chrome
@@ -52,15 +59,25 @@ playwright install chrome
 
 ## Authentication
 
-Before extracting private or subscriber-only rooms, you need to log in to TryHackMe.
+Before extracting private or subscriber-only rooms, you need to authenticate with TryHackMe.
 
-The Playwright session is stored in:
+Run:
 
 ```bash
-storage_state.json
+thm2org login
 ```
 
-This file is used for authenticated requests during room extraction.
+A Chrome browser will open and allow you to log in manually.
+
+After pressing Enter in the terminal, the authenticated Playwright session is saved automatically.
+
+The session is stored in:
+
+```text
+~/.config/thm2org/storage_state.json
+```
+
+The storage state is stored in the user's configuration directory rather than the current working directory. This means `thm2org` can be run from anywhere on the system without creating a new `storage_state.json` in the current directory.
 
 ---
 
@@ -68,76 +85,195 @@ This file is used for authenticated requests during room extraction.
 
 TryHackMe sessions can expire over time.
 
-If extraction fails with a session-related error, log in again to refresh your session and regenerate `storage_state.json`.
+If extraction fails because the authenticated session has expired, log in again:
 
-Common symptoms:
-- Room extraction fails immediately
-- API responses return unauthorized errors
-- `Session expired` appears in logs
+```bash
+thm2org login
+```
+
+This refreshes the stored Playwright session.
+
+Common symptoms include:
+
+* Room extraction fails immediately
+* API responses are unauthorized
+* `Session expired` appears in the logs
 
 ---
 
 ## Usage
 
-Run against a TryHackMe room:
+### Process a room
+
+The `run` command accepts the **TryHackMe room name**, rather than the complete URL.
+
+For example, instead of:
 
 ```bash
-python -m thm2org.cli run https://tryhackme.com/room/windowsclibasics
+thm2org run https://tryhackme.com/room/windowsclibasics
 ```
 
-Output to a custom directory:
+use:
 
 ```bash
-python -m thm2org.cli run \
-  https://tryhackme.com/room/windowsclibasics \
-  --output output/
+thm2org run windowsclibasics
 ```
 
-Run headless:
+The application automatically constructs the TryHackMe room URL.
+
+### Specify an output directory
 
 ```bash
-python -m thm2org.cli run \
-  https://tryhackme.com/room/windowsclibasics \
-  --headless
+thm2org run windowsclibasics --output output/
 ```
 
-Enable debug mode:
+### Run headless
 
 ```bash
-python -m thm2org.cli run \
-  https://tryhackme.com/room/windowsclibasics \
-  --debug
+thm2org run windowsclibasics --headless
 ```
+
+### Enable debug logging
+
+```bash
+thm2org run windowsclibasics --debug
+```
+
+### Combine options
+
+```bash
+thm2org run windowsclibasics \
+    --output output/ \
+    --headless \
+    --debug
+```
+
+---
+
+## Command-line options
+
+### `run`
+
+```text
+thm2org run ROOM [OPTIONS]
+```
+
+Where `ROOM` is the TryHackMe room name, for example:
+
+```text
+windowsclibasics
+monikerlink
+```
+
+Options:
+
+```text
+-o, --output TEXT
+--headless
+--debug
+```
+
+### `login`
+
+```text
+thm2org login
+```
+
+Opens the TryHackMe login page and saves the authenticated Playwright session.
 
 ---
 
 ## Example Output
 
-```bash
+A processed room is written to its own directory:
+
+```text
 windows_cli_basics/
 ├── windows_cli_basics.org
-└── assets
+└── assets/
     ├── hero.png
     ├── icon.png
-    └── tasks
+    └── tasks/
         ├── task1_img1.png
         └── task3_img2.png
 ```
 
-Example Org output:
+The downloaded task images are kept as local assets for later use, even though they are not automatically inserted into the generated Org-mode article.
+
+---
+
+## Generated Org-mode
+
+A generated file contains the room metadata, introduction, tasks, questions, answers, hints, and room images.
+
+For example:
 
 ```org
 #+TITLE: Windows CLI Basics
 
-* Task 1
+* Task 1: Introduction
 
 Description text here.
 
-[[file:assets/tasks/task1_img1.png]]
+** Questions and Answers
 
-** Question 1
-What command shows the current directory?
+> What command shows the current directory?
+
+*Answer:*
+#+BEGIN_EXAMPLE
+pwd
+#+END_EXAMPLE
+
+- Hint   :: Think about your current working directory.
 ```
+
+Answers are initially represented as code blocks so that they can be processed consistently when converting the finished notes into an article.
+
+---
+
+## Markdown Image Paths
+
+When Markdown files contain images, image paths can be resolved relative to the Markdown file.
+
+For example:
+
+```markdown
+![Hero image](assets/hero.png)
+```
+
+When the Markdown parser is given the Markdown file's directory as a base directory, the image path is resolved to the corresponding absolute path.
+
+This allows image processing to work regardless of the directory from which the application is run.
+
+---
+
+## Running Tests
+
+Run the complete test suite:
+
+```bash
+pytest
+```
+
+Run tests with coverage:
+
+```bash
+pytest --cov
+```
+
+Run only unit tests:
+
+```bash
+pytest -m unit
+```
+
+Run only integration tests:
+
+```bash
+pytest -m integration
+```
+
+The project aims to maintain **100% test coverage** across the `src/thm2org` package.
 
 ---
 
@@ -145,24 +281,23 @@ What command shows the current directory?
 
 ### Session expired
 
-Error:
+If you see:
 
 ```text
 Session expired
 ```
 
-Fix:
+re-authenticate:
 
-* Re-login to TryHackMe
-* Refresh your Playwright storage state
+```bash
+thm2org login
+```
 
 ---
 
 ### Playwright browser missing
 
-Error related to browser launch.
-
-Fix:
+If Playwright cannot launch Chrome, install the required browser:
 
 ```bash
 playwright install chrome
@@ -172,26 +307,46 @@ playwright install chrome
 
 ### Images not downloading
 
-Possible causes:
+Possible causes include:
 
 * Broken TryHackMe image URLs
-* Network issues
-* Expired session
+* Network problems
+* Expired authentication
+* Images requiring an authenticated session
 
-Check logs for download failures.
+Check the application logs for details about failed downloads.
 
 ---
 
-## Running Tests
+## Project Structure
 
-Run all tests:
-
-```bash
-pytest
+```text
+thm2org/
+├── src/
+│   ├── thm2org/
+│   │   ├── auth.py
+│   │   ├── cli.py
+│   │   ├── config.py
+│   │   ├── core.py
+│   │   ├── extractor.py
+│   │   ├── formatter.py
+│   │   ├── media.py
+│   │   ├── output.py
+│   │   ├── parser.py
+│   │   ├── task_media.py
+│   │   ├── types.py
+│   │   └── utils.py
+│   └── medium/
+│       └── ...
+├── tests/
+│   ├── unit/
+│   └── integration/
+├── pyproject.toml
+└── README.md
 ```
 
-Run with coverage:
+---
 
-```bash
-pytest --cov
-```
+## License
+
+
