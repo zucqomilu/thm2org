@@ -5,6 +5,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 from thm2org.auth import is_session_valid, is_valid_room_data, is_valid_url
 from thm2org.utils import apply_stealth
+from thm2org.config import STORAGE_STATE
 
 
 logger = logging.getLogger(__name__)
@@ -29,7 +30,6 @@ def dump_room_fixture(raw: dict):
 
 
 def collect_responses(url: str, headless: bool) -> list:
-    storage_path = "storage_state.json"
     responses = []
 
     logger.info("Collecting API responses from %s", url)
@@ -37,8 +37,8 @@ def collect_responses(url: str, headless: bool) -> list:
         browser = p.chromium.launch(channel="chrome", headless=headless)
 
         context = (
-            browser.new_context(storage_state=storage_path)
-            if os.path.exists(storage_path)
+            browser.new_context(storage_state=STORAGE_STATE)
+            if os.path.exists(STORAGE_STATE)
             else browser.new_context()
         )
 

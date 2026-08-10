@@ -1,7 +1,9 @@
 import logging
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 from urllib.parse import urlparse
 from thm2org.utils import apply_stealth
+from thm2org.config import STORAGE_STATE
 
 
 logger = logging.getLogger(__name__)
@@ -78,7 +80,7 @@ def is_session_valid(responses: list) -> bool:
     return False
 
 
-def save_login_state(path: str = "storage_state.json"):
+def save_login_state(path: Path = STORAGE_STATE):
     try:
         with sync_playwright() as p:
             logger.info("Starting TryHackMe login flow")
